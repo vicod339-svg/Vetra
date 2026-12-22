@@ -328,6 +328,7 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
     max-width: calc(100% - 16px);
   }
 }
+
 /* === Bienvenida animada con logo circular === */
 .hero {
   position: relative;
@@ -350,7 +351,7 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
   position: relative;
   width: 140px;
   height: 140px;
-  margin: 0 auto 20px auto;
+  margin: 26px auto 18px auto; /* Centrado con las ramitas del fondo; sube o baja cambiando 26px */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -377,11 +378,16 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
 }
 
 .titulo-bienvenida-brillo {
+  line-height: 1.15;
   background: linear-gradient(90deg, #ffffff, #ffe5b4, #ffffff);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: brilloTexto 4s linear infinite;
+}
+
+.subtitulo-bienvenida {
+  line-height: 1.35;
 }
 
 @keyframes flotarLogo {
