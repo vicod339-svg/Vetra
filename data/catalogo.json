@@ -70,6 +70,21 @@
           "Rojo"
         ]
       }
+    },
+    {
+      "id": 1797941523969,
+      "nombre": "Limpiador Facial en Espuma",
+      "precio": 5,
+      "moneda": "USD",
+      "categoria": "belleza",
+      "stock": 99,
+      "badge": "OFERTA LIMITADA",
+      "disponible": true,
+      "imgs": [
+        "img/limpiadorfacialee.jpg"
+      ],
+      "descripcion": "🌟 ¿Por qué te encantará?\n🌸 Agua de Rosas: Hidrata y calma la piel.\n🌿 Extracto de Cúrcuma: Ilumina y unifica el tono.\n💧 Ácido Kójico: Ayuda a disminuir manchas y aclarar la piel.\n✨ Cepillo Aplicador de Silicona: Masajea y exfolia suavemente mientras limpias.",
+      "variantes": null
     }
   ]
 }
