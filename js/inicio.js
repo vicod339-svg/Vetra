@@ -1,13 +1,4 @@
-function escapeAtributoHTML(texto) {
-  return String(texto ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function normalizarBadge(badge) {
+function normalizarBadgeGS(badge) {
   if (!badge) return "";
   return String(badge)
     .toLowerCase()
@@ -19,76 +10,72 @@ function normalizarBadge(badge) {
 
 function renderCategorias() {
   const cont = document.getElementById("categorias");
-  if (!cont || !Array.isArray(CATEGORIAS)) return;
+  if (!cont || !Array.isArray(categorias)) return;
 
-  cont.innerHTML = CATEGORIAS.map((cat) => `
-    <a href="productos.html?cat=${encodeURIComponent(cat.slug)}" class="tarjeta-categoria">
-      <div class="icono">${cat.icono || "✨"}</div>
-      <h3>${escapeAtributoHTML(cat.nombre)}</h3>
-      <p>${escapeAtributoHTML(cat.descripcion || "")}</p>
-    </a>
-  `).join("");
+  cont.innerHTML = categorias.map((cat) => {
+    const slug = cat.slug || cat.id || "";
+    return `
+      <a href="productos.html?cat=${encodeURIComponent(slug)}" class="card-categoria">
+        <span>${cat.icono || "✨"}</span>
+        <h3>${escapeAtributoHTML(cat.nombre)}</h3>
+      </a>
+    `;
+  }).join("");
 }
 
 function renderDestacados() {
   const cont = document.getElementById("destacados");
-  if (!cont || !Array.isArray(PRODUCTOS)) return;
+  if (!cont || !Array.isArray(productos)) return;
 
-  const destacados = PRODUCTOS.filter((p) => p.destacado).slice(0, 6);
-  const favoritos = typeof obtenerFavoritos === "function" ? obtenerFavoritos() : [];
+  const lista = productos.filter((p) => p.destacado);
+  const base = lista.length ? lista.slice(0, 6) : productos.slice(0, 6);
+  const favoritos = obtenerFavoritos();
 
-  cont.innerHTML = destacados.map((p) => {
+  cont.innerHTML = base.map((p) => {
     const esFav = favoritos.includes(p.id);
-    const badgeSlug = normalizarBadge(p.badge);
-    const precioTexto = typeof formatearPrecio === "function"
-      ? formatearPrecio(p.precio, p.moneda)
-      : `$${p.precio} ${p.moneda || ""}`;
-    const mensajeWA = encodeURIComponent(
-      `Hola, me interesa el producto "${p.nombre}" (${precioTexto}) de Glow & Style.`
-    );
+    const badgeTexto = p.badge || p.etiqueta || "";
+    const badgeSlug = normalizarBadgeGS(badgeTexto);
+    const imgSrc = p.imagen || (Array.isArray(p.imagenes) ? p.imagenes[0] : "00Portada.jpg");
 
     return `
       <article class="card-producto">
-        <div class="card-img-wrap">
-          ${p.badge ? `<span class="etiqueta ${badgeSlug}">${escapeAtributoHTML(p.badge)}</span>` : ""}
-          <button
-            type="button"
-            class="btn-favorito ${esFav ? "activo" : ""}"
-            data-id="${p.id}"
-            aria-label="${esFav ? "Quitar de favoritos" : "Agregar a favoritos"}"
-          >${esFav ? "❤️" : "🤍"}</button>
-          <a href="producto.html?id=${p.id}">
-            <img src="${escapeAtributoHTML(p.imagen)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">
-          </a>
-        </div>
-        <div class="card-cuerpo">
-          <h3><a href="producto.html?id=${p.id}">${escapeAtributoHTML(p.nombre)}</a></h3>
-          <p class="precio">${escapeAtributoHTML(precioTexto)}</p>
-          <p class="estado ${p.disponible === false ? "agotado" : "disponible"}">
-            ${p.disponible === false ? "❌ Agotado" : "✅ Disponible"}
-          </p>
-          <a
-            href="https://wa.me/5358568507?text=${mensajeWA}"
-            target="_blank"
-            rel="noopener"
-            class="btn-wa"
-          >💬 Consultar por WhatsApp</a>
-        </div>
+        <a href="producto.html?id=${encodeURIComponent(p.id)}">
+          ${badgeTexto ? `<span class="etiqueta ${badgeSlug}">${escapeAtributoHTML(badgeTexto)}</span>` : ""}
+          <img src="${escapeAtributoHTML(imgSrc)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">
+        </a>
+        <button
+          type="button"
+          class="btn-favorito ${esFav ? "activo" : ""}"
+          data-id="${escapeAtributoHTML(p.id)}"
+          aria-label="${esFav ? "Quitar de favoritos" : "Agregar a favoritos"}"
+        >${esFav ? "❤️" : "🤍"}</button>
+        <h3><a href="producto.html?id=${encodeURIComponent(p.id)}">${escapeAtributoHTML(p.nombre)}</a></h3>
+        <p class="precio">${escapeAtributoHTML(formatearPrecio(p))}</p>
+        <p class="estado ${claseStock(p)}">${escapeAtributoHTML(textoStock(p))}</p>
+        <a
+          href="${escapeAtributoHTML(linkWhatsApp(p))}"
+          target="_blank"
+          rel="noopener"
+          class="btn-wa"
+        >💬 Consultar por WhatsApp</a>
       </article>
     `;
   }).join("");
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function pintarInicio() {
   renderCategorias();
   renderDestacados();
+}
 
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".btn-favorito");
-    if (!btn || typeof toggleFavorito !== "function") return;
-    const id = parseInt(btn.dataset.id, 10);
-    if (!Number.isFinite(id)) return;
-    toggleFavorito(id);
-    renderDestacados();
-  });
+document.addEventListener("DOMContentLoaded", pintarInicio);
+document.addEventListener("productosListos", pintarInicio);
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".btn-favorito");
+  if (!btn || !btn.closest("#destacados")) return;
+  const id = btn.dataset.id;
+  const numId = Number(id);
+  toggleFavorito(Number.isFinite(numId) && String(numId) === String(id) ? numId : id);
+  renderDestacados();
 });
