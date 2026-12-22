@@ -1,13 +1,4 @@
-function escapeAtributoHTML(texto) {
-  return String(texto ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function normalizarBadge(badge) {
+function normalizarBadgeGS(badge) {
   if (!badge) return "";
   return String(badge)
     .toLowerCase()
@@ -28,32 +19,34 @@ function obtenerCategoriaInicial() {
 
 function renderFiltros() {
   const cont = document.getElementById("filtros");
-  if (!cont || !Array.isArray(CATEGORIAS)) return;
+  if (!cont || !Array.isArray(categorias)) return;
 
   const botones = [
     { slug: "todos", nombre: "Todos" },
-    ...CATEGORIAS.map((c) => ({ slug: c.slug, nombre: c.nombre }))
+    ...categorias.map((c) => ({ slug: c.slug || c.id, nombre: c.nombre }))
   ];
 
   cont.innerHTML = botones.map((b) => `
     <button
       type="button"
-      class="filtro-btn ${categoriaActiva === b.slug ? "activo" : ""}"
+      class="filtro ${categoriaActiva === b.slug ? "activo" : ""}"
       data-cat="${escapeAtributoHTML(b.slug)}"
     >${escapeAtributoHTML(b.nombre)}</button>
   `).join("");
 }
 
 function filtrarYOrdenarProductos() {
-  if (!Array.isArray(PRODUCTOS)) return [];
+  if (!Array.isArray(productos)) return [];
 
-  let lista = PRODUCTOS.filter((p) => {
-    const pasaCat = categoriaActiva === "todos" || p.categoria === categoriaActiva;
+  let lista = productos.filter((p) => {
+    const catProd = p.categoria || p.categoriaId || "";
+    const pasaCat = categoriaActiva === "todos" || catProd === categoriaActiva;
     const q = textoBusqueda.trim().toLowerCase();
+    const badgeTexto = p.badge || p.etiqueta || "";
     const pasaTexto = !q ||
       String(p.nombre || "").toLowerCase().includes(q) ||
       String(p.descripcion || "").toLowerCase().includes(q) ||
-      String(p.badge || "").toLowerCase().includes(q);
+      String(badgeTexto).toLowerCase().includes(q);
     return pasaCat && pasaTexto;
   });
 
@@ -74,7 +67,7 @@ function renderCatalogo() {
   if (!cont) return;
 
   const lista = filtrarYOrdenarProductos();
-  const favoritos = typeof obtenerFavoritos === "function" ? obtenerFavoritos() : [];
+  const favoritos = obtenerFavoritos();
 
   if (contador) {
     contador.textContent = `${lista.length} producto${lista.length === 1 ? "" : "s"} encontrado${lista.length === 1 ? "" : "s"}`;
@@ -87,59 +80,52 @@ function renderCatalogo() {
 
   cont.innerHTML = lista.map((p) => {
     const esFav = favoritos.includes(p.id);
-    const badgeSlug = normalizarBadge(p.badge);
-    const precioTexto = typeof formatearPrecio === "function"
-      ? formatearPrecio(p.precio, p.moneda)
-      : `$${p.precio} ${p.moneda || ""}`;
-    const mensajeWA = encodeURIComponent(
-      `Hola, me interesa el producto "${p.nombre}" (${precioTexto}) de Glow & Style.`
-    );
+    const badgeTexto = p.badge || p.etiqueta || "";
+    const badgeSlug = normalizarBadgeGS(badgeTexto);
+    const imgSrc = p.imagen || (Array.isArray(p.imagenes) ? p.imagenes[0] : "00Portada.jpg");
 
     return `
       <article class="card-producto">
-        <div class="card-img-wrap">
-          ${p.badge ? `<span class="etiqueta ${badgeSlug}">${escapeAtributoHTML(p.badge)}</span>` : ""}
-          <button
-            type="button"
-            class="btn-favorito ${esFav ? "activo" : ""}"
-            data-id="${p.id}"
-            aria-label="${esFav ? "Quitar de favoritos" : "Agregar a favoritos"}"
-          >${esFav ? "❤️" : "🤍"}</button>
-          <a href="producto.html?id=${p.id}">
-            <img src="${escapeAtributoHTML(p.imagen)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">
-          </a>
-        </div>
-        <div class="card-cuerpo">
-          <h3><a href="producto.html?id=${p.id}">${escapeAtributoHTML(p.nombre)}</a></h3>
-          <p class="precio">${escapeAtributoHTML(precioTexto)}</p>
-          <p class="estado ${p.disponible === false ? "agotado" : "disponible"}">
-            ${p.disponible === false ? "❌ Agotado" : "✅ Disponible"}
-          </p>
-          <a
-            href="https://wa.me/5358568507?text=${mensajeWA}"
-            target="_blank"
-            rel="noopener"
-            class="btn-wa"
-          >💬 Consultar por WhatsApp</a>
-        </div>
+        <a href="producto.html?id=${encodeURIComponent(p.id)}">
+          ${badgeTexto ? `<span class="etiqueta ${badgeSlug}">${escapeAtributoHTML(badgeTexto)}</span>` : ""}
+          <img src="${escapeAtributoHTML(imgSrc)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">
+        </a>
+        <button
+          type="button"
+          class="btn-favorito ${esFav ? "activo" : ""}"
+          data-id="${escapeAtributoHTML(p.id)}"
+          aria-label="${esFav ? "Quitar de favoritos" : "Agregar a favoritos"}"
+        >${esFav ? "❤️" : "🤍"}</button>
+        <h3><a href="producto.html?id=${encodeURIComponent(p.id)}">${escapeAtributoHTML(p.nombre)}</a></h3>
+        <p class="precio">${escapeAtributoHTML(formatearPrecio(p))}</p>
+        <p class="estado ${claseStock(p)}">${escapeAtributoHTML(textoStock(p))}</p>
+        <a
+          href="${escapeAtributoHTML(linkWhatsApp(p))}"
+          target="_blank"
+          rel="noopener"
+          class="btn-wa"
+        >💬 Consultar por WhatsApp</a>
       </article>
     `;
   }).join("");
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  categoriaActiva = obtenerCategoriaInicial();
+function pintarCatalogo() {
   renderFiltros();
   renderCatalogo();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  categoriaActiva = obtenerCategoriaInicial();
+  pintarCatalogo();
 
   const filtrosEl = document.getElementById("filtros");
   if (filtrosEl) {
     filtrosEl.addEventListener("click", (e) => {
-      const btn = e.target.closest(".filtro-btn");
+      const btn = e.target.closest(".filtro");
       if (!btn) return;
       categoriaActiva = btn.dataset.cat || "todos";
-      renderFiltros();
-      renderCatalogo();
+      pintarCatalogo();
     });
   }
 
@@ -161,10 +147,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener("click", (e) => {
     const btn = e.target.closest(".btn-favorito");
-    if (!btn || typeof toggleFavorito !== "function") return;
-    const id = parseInt(btn.dataset.id, 10);
-    if (!Number.isFinite(id)) return;
-    toggleFavorito(id);
+    if (!btn || !btn.closest("#catalogo")) return;
+    const id = btn.dataset.id;
+    const numId = Number(id);
+    toggleFavorito(Number.isFinite(numId) && String(numId) === String(id) ? numId : id);
     renderCatalogo();
   });
 });
+
+document.addEventListener("productosListos", pintarCatalogo);
