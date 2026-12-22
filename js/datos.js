@@ -1,4 +1,8 @@
-const WHATSAPP = "5354525901";
+const WHATSAPP_NUMEROS = [
+  { label: "WhatsApp 1", numero: "5358568507", visible: "+53 5856 8507" },
+  { label: "WhatsApp 2", numero: "5351979049", visible: "+53 5197 9049" }
+];
+const WHATSAPP = WHATSAPP_NUMEROS[0].numero;
 const STORAGE_KEY_CATALOGO = "vetraCatalogoLocal";
 
 let categorias = [
@@ -52,11 +56,65 @@ function formatearPrecio(p) {
   return p.moneda === "CUP" ? `$${texto} CUP` : `$${texto} USD`;
 }
 
-function linkWhatsApp(producto, extra = "") {
-  const precioTexto = formatearPrecio(producto);
-  const msg = `Hola, me interesa: ${producto.nombre}${extra} (${precioTexto})`;
-  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+function construirUrlWhatsApp(numero, mensaje) {
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
 }
+
+function textoWhatsAppProducto(producto, extra = "") {
+  const precioTexto = formatearPrecio(producto);
+  return `Hola, me interesa: ${producto.nombre}${extra} (${precioTexto})`;
+}
+
+function linkWhatsApp(producto, extra = "") {
+  return construirUrlWhatsApp(WHATSAPP, textoWhatsAppProducto(producto, extra));
+}
+
+function escapeAtributoHTML(texto) {
+  return String(texto)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function abrirSelectorWhatsApp(mensaje = "Hola, quiero más información") {
+  const existente = document.getElementById("modal-wa-selector");
+  if (existente) existente.remove();
+
+  const modal = document.createElement("div");
+  modal.id = "modal-wa-selector";
+  modal.style.cssText =
+    "position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:1rem;";
+
+  const linksHtml = WHATSAPP_NUMEROS.map(
+    (w) =>
+      `<a href="${construirUrlWhatsApp(w.numero, mensaje)}" target="_blank" rel="noopener" ` +
+      `style="display:block;padding:.85rem 1rem;margin:.5rem 0;border-radius:10px;background:#16a34a;color:#fff;text-decoration:none;font-weight:600;text-align:center;">` +
+      `💬 ${w.label} (${w.visible})</a>`
+  ).join("");
+
+  modal.innerHTML = `
+    <div style="background:#fff;color:#111;max-width:360px;width:100%;border-radius:14px;padding:1.25rem;box-shadow:0 12px 30px rgba(0,0,0,.25);">
+      <h3 style="margin:0 0 .35rem;font-size:1.1rem;">Elige un WhatsApp</h3>
+      <p style="margin:0 0 .85rem;font-size:.9rem;color:#555;">Selecciona por cuál número quieres consultar:</p>
+      ${linksHtml}
+      <button type="button" id="cerrar-modal-wa" style="width:100%;margin-top:.4rem;padding:.65rem;border:1px solid #ddd;border-radius:10px;background:#f5f5f5;cursor:pointer;">Cancelar</button>
+    </div>
+  `;
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal || e.target.id === "cerrar-modal-wa") modal.remove();
+  });
+
+  document.body.appendChild(modal);
+}
+
+document.addEventListener("click", (e) => {
+  const trigger = e.target.closest("[data-wa-mensaje]");
+  if (!trigger) return;
+  e.preventDefault();
+  abrirSelectorWhatsApp(trigger.getAttribute("data-wa-mensaje") || "Hola, quiero más información");
+});
 
 function textoStock(p) {
   if (!p.disponible || p.stock === 0) return "❌ Agotado";
