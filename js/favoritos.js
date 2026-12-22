@@ -1,13 +1,4 @@
-function escapeAtributoHTML(texto) {
-  return String(texto ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function normalizarBadge(badge) {
+function normalizarBadgeGS(badge) {
   if (!badge) return "";
   return String(badge)
     .toLowerCase()
@@ -19,10 +10,10 @@ function normalizarBadge(badge) {
 
 function renderFavoritos() {
   const cont = document.getElementById("lista-favoritos");
-  if (!cont || !Array.isArray(PRODUCTOS)) return;
+  if (!cont || !Array.isArray(productos)) return;
 
-  const favoritos = typeof obtenerFavoritos === "function" ? obtenerFavoritos() : [];
-  const items = PRODUCTOS.filter((p) => favoritos.includes(p.id));
+  const favoritos = obtenerFavoritos();
+  const items = productos.filter((p) => favoritos.includes(p.id));
 
   if (!items.length) {
     cont.innerHTML = `
@@ -35,55 +26,44 @@ function renderFavoritos() {
   }
 
   cont.innerHTML = items.map((p) => {
-    const badgeSlug = normalizarBadge(p.badge);
-    const precioTexto = typeof formatearPrecio === "function"
-      ? formatearPrecio(p.precio, p.moneda)
-      : `$${p.precio} ${p.moneda || ""}`;
-    const mensajeWA = encodeURIComponent(
-      `Hola, me interesa el producto "${p.nombre}" (${precioTexto}) de Glow & Style.`
-    );
+    const badgeTexto = p.badge || p.etiqueta || "";
+    const badgeSlug = normalizarBadgeGS(badgeTexto);
+    const imgSrc = p.imagen || (Array.isArray(p.imagenes) ? p.imagenes[0] : "00Portada.jpg");
 
     return `
       <article class="card-producto">
-        <div class="card-img-wrap">
-          ${p.badge ? `<span class="etiqueta ${badgeSlug}">${escapeAtributoHTML(p.badge)}</span>` : ""}
-          <button
-            type="button"
-            class="btn-favorito activo"
-            data-id="${p.id}"
-            aria-label="Quitar de favoritos"
-          >❤️</button>
-          <a href="producto.html?id=${p.id}">
-            <img src="${escapeAtributoHTML(p.imagen)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">
-          </a>
-        </div>
-        <div class="card-cuerpo">
-          <h3><a href="producto.html?id=${p.id}">${escapeAtributoHTML(p.nombre)}</a></h3>
-          <p class="precio">${escapeAtributoHTML(precioTexto)}</p>
-          <p class="estado ${p.disponible === false ? "agotado" : "disponible"}">
-            ${p.disponible === false ? "❌ Agotado" : "✅ Disponible"}
-          </p>
-          <a
-            href="https://wa.me/5358568507?text=${mensajeWA}"
-            target="_blank"
-            rel="noopener"
-            class="btn-wa"
-          >💬 Consultar por WhatsApp</a>
-        </div>
+        <a href="producto.html?id=${encodeURIComponent(p.id)}">
+          ${badgeTexto ? `<span class="etiqueta ${badgeSlug}">${escapeAtributoHTML(badgeTexto)}</span>` : ""}
+          <img src="${escapeAtributoHTML(imgSrc)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">
+        </a>
+        <button
+          type="button"
+          class="btn-favorito activo"
+          data-id="${escapeAtributoHTML(p.id)}"
+          aria-label="Quitar de favoritos"
+        >❤️</button>
+        <h3><a href="producto.html?id=${encodeURIComponent(p.id)}">${escapeAtributoHTML(p.nombre)}</a></h3>
+        <p class="precio">${escapeAtributoHTML(formatearPrecio(p))}</p>
+        <p class="estado ${claseStock(p)}">${escapeAtributoHTML(textoStock(p))}</p>
+        <a
+          href="${escapeAtributoHTML(linkWhatsApp(p))}"
+          target="_blank"
+          rel="noopener"
+          class="btn-wa"
+        >💬 Consultar por WhatsApp</a>
       </article>
     `;
   }).join("");
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  renderFavoritos();
+document.addEventListener("DOMContentLoaded", renderFavoritos);
+document.addEventListener("productosListos", renderFavoritos);
 
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".btn-favorito");
-    if (!btn || typeof toggleFavorito !== "function") return;
-    const id = parseInt(btn.dataset.id, 10);
-    if (!Number.isFinite(id)) return;
-    toggleFavorito(id);
-    renderFavoritos();
-  });
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".btn-favorito");
+  if (!btn || !btn.closest("#lista-favoritos")) return;
+  const id = btn.dataset.id;
+  const numId = Number(id);
+  toggleFavorito(Number.isFinite(numId) && String(numId) === String(id) ? numId : id);
+  renderFavoritos();
 });
