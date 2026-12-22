@@ -30,19 +30,36 @@ document.addEventListener("productosListos", () => {
   let colorSeleccionado = "";
   let mensajeriaSeleccionada = null;
 
-  function formatearMonto(num) {
-    return "$" + num.toLocaleString("en-US");
+  function formatearCUP(num) {
+    return "$" + num.toLocaleString("en-US") + " CUP";
   }
 
-  function obtenerPrecioBaseProducto(prod) {
-    if (!prod) return null;
-    if (typeof prod.precio === "number" && Number.isFinite(prod.precio) && prod.precio > 0) {
-      return prod.precio;
+  function obtenerInfoPrecioProducto(prod) {
+    if (!prod) return { monto: null, moneda: null, textoOriginal: "" };
+
+    const textoFormateado = typeof formatearPrecio === "function" ? formatearPrecio(prod) : "";
+    const textoCrudo = String(prod.moneda || prod.divisa || textoFormateado || prod.precio || "");
+    const upper = textoCrudo.toUpperCase();
+
+    let moneda = "CUP";
+    if (upper.includes("USD") || upper.includes("US$") || upper.includes("CUC")) {
+      moneda = "USD";
+    } else if (upper.includes("CUP") || upper.includes("MN")) {
+      moneda = "CUP";
     }
-    const texto = typeof formatearPrecio === "function" ? formatearPrecio(prod) : String(prod.precio || "");
-    const limpio = texto.replace(/[^\d.,]/g, "").replace(/,/g, "");
-    const num = Number(limpio);
-    return Number.isFinite(num) && num > 0 ? num : null;
+
+    let monto = null;
+    if (typeof prod.precio === "number" && Number.isFinite(prod.precio) && prod.precio > 0) {
+      monto = prod.precio;
+    } else {
+      const fuente = textoFormateado || String(prod.precio || "");
+      const limpio = fuente.replace(/[^\d.,]/g, "").replace(/,/g, "");
+      const num = Number(limpio);
+      monto = Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    const textoOriginal = textoFormateado || (monto ? `$${monto.toLocaleString("en-US")} ${moneda}` : "");
+    return { monto, moneda, textoOriginal };
   }
 
   function construirTextoExtra() {
@@ -53,10 +70,14 @@ document.addEventListener("productosListos", () => {
       if (colorSeleccionado) textoExtra += `Color: ${colorSeleccionado}`;
     }
     if (mensajeriaSeleccionada) {
-      const precioBase = obtenerPrecioBaseProducto(p);
-      textoExtra += ` | Mensajería: ${mensajeriaSeleccionada.zona} (${formatearMonto(mensajeriaSeleccionada.precio)})`;
-      if (precioBase) {
-        textoExtra += ` | Total estimado: ${formatearMonto(precioBase + mensajeriaSeleccionada.precio)}`;
+      const infoPrecio = obtenerInfoPrecioProducto(p);
+      const tarifaCup = formatearCUP(mensajeriaSeleccionada.precio);
+      textoExtra += ` | Mensajería: ${mensajeriaSeleccionada.zona} (${tarifaCup})`;
+
+      if (infoPrecio.monto && infoPrecio.moneda === "CUP") {
+        textoExtra += ` | Total estimado: ${formatearCUP(infoPrecio.monto + mensajeriaSeleccionada.precio)}`;
+      } else if (infoPrecio.textoOriginal) {
+        textoExtra += ` | Producto: ${infoPrecio.textoOriginal} + Mensajería: ${tarifaCup} (no se suman por distinta moneda)`;
       }
     }
     return textoExtra.trim();
@@ -91,18 +112,18 @@ document.addEventListener("productosListos", () => {
 
     const htmlMensajeria = `
       <div class="bloque-mensajeria-producto">
-        <div class="mensajeria-badge">🚚 Servicio de mensajería disponible</div>
+        <div class="mensajeria-badge">🏍️ Servicio de mensajería disponible</div>
         <label for="select-mensajeria-producto" class="mensajeria-label">
-          Selecciona el lugar y su tarifa:
+          Selecciona el lugar y su tarifa (en CUP):
         </label>
         <select id="select-mensajeria-producto" class="select-mensajeria-producto">
           <option value="">Sin mensajería / Coordinar recogida</option>
           ${ZONAS_MENSAJERIA.map((z, i) => `
-            <option value="${i}">${z.zona} — ${formatearMonto(z.precio)}</option>
+            <option value="${i}">${z.zona} — ${formatearCUP(z.precio)}</option>
           `).join("")}
         </select>
         <p id="resumen-mensajeria-producto" class="resumen-mensajeria-producto">
-          Pago al recibir · Elige tu zona para calcular el envío.
+          Pago al recibir · Mensajería en CUP · Elige tu zona para calcular el envío.
         </p>
       </div>
     `;
@@ -158,15 +179,19 @@ document.addEventListener("productosListos", () => {
     const btnWa = document.getElementById("btn-wa-dinamico");
 
     function actualizarWhatsAppYResumen() {
-      const precioBase = obtenerPrecioBaseProducto(p);
+      const infoPrecio = obtenerInfoPrecioProducto(p);
 
       if (resumenMensajeria) {
         if (mensajeriaSeleccionada) {
-          resumenMensajeria.innerHTML = precioBase
-            ? `Envío a <strong>${mensajeriaSeleccionada.zona}</strong>: <strong>${formatearMonto(mensajeriaSeleccionada.precio)}</strong> · Total estimado: <strong>${formatearMonto(precioBase + mensajeriaSeleccionada.precio)}</strong>`
-            : `Envío a <strong>${mensajeriaSeleccionada.zona}</strong>: <strong>${formatearMonto(mensajeriaSeleccionada.precio)}</strong> · Pago al recibir.`;
+          const tarifaCup = formatearCUP(mensajeriaSeleccionada.precio);
+          if (infoPrecio.monto && infoPrecio.moneda === "CUP") {
+            const totalCup = formatearCUP(infoPrecio.monto + mensajeriaSeleccionada.precio);
+            resumenMensajeria.innerHTML = `Envío a <strong>${mensajeriaSeleccionada.zona}</strong>: <strong>${tarifaCup}</strong> · Total estimado: <strong>${totalCup}</strong>`;
+          } else {
+            resumenMensajeria.innerHTML = `Envío a <strong>${mensajeriaSeleccionada.zona}</strong>: <strong>${tarifaCup}</strong> · Producto en <strong>USD</strong>: no se suman por distinta moneda.`;
+          }
         } else {
-          resumenMensajeria.textContent = "Pago al recibir · Elige tu zona para calcular el envío.";
+          resumenMensajeria.textContent = "Pago al recibir · Mensajería en CUP · Elige tu zona para calcular el envío.";
         }
       }
 
