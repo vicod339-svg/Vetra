@@ -30,6 +30,7 @@ document.addEventListener("productosListos", () => {
     const esFavorito = favoritosActuales.includes(p.id);
     const card = document.createElement("div");
     card.className = "card-producto";
+    const msgWa = escapeAtributoHTML(textoWhatsAppProducto(p));
     
     card.innerHTML = `
       ${p.badge ? `<span class="etiqueta ${p.badge.toLowerCase()}">${p.badge}</span>` : ''}
@@ -40,7 +41,7 @@ document.addEventListener("productosListos", () => {
       <h3>${p.nombre}</h3>
       <p class="precio">${formatearPrecio(p)}</p>
       <p class="estado ${claseStock(p)}">${textoStock(p)}</p>
-      <a href="${linkWhatsApp(p)}" target="_blank" class="btn-wa">💬 Consultar por WhatsApp</a>
+      <a href="${linkWhatsApp(p)}" data-wa-mensaje="${msgWa}" target="_blank" class="btn-wa">💬 Consultar por WhatsApp</a>
     `;
     contDest.appendChild(card);
   });
