@@ -48,6 +48,7 @@ document.addEventListener("productosListos", () => {
     }
 
     const esFavorito = obtenerFavoritos().includes(p.id);
+    const msgInicial = escapeAtributoHTML(textoWhatsAppProducto(p));
 
     cont.innerHTML = `
       <div class="galeria-contenedor">
@@ -67,7 +68,7 @@ document.addEventListener("productosListos", () => {
         <p>${p.descripcion}</p>
         ${htmlVariantes}
         ${p.disponible && p.stock > 0
-          ? `<a href="${linkWhatsApp(p)}" id="btn-wa-dinamico" target="_blank" class="btn-wa grande">💬 Consultar por WhatsApp</a>`
+          ? `<a href="${linkWhatsApp(p)}" id="btn-wa-dinamico" data-wa-mensaje="${msgInicial}" target="_blank" class="btn-wa grande">💬 Consultar por WhatsApp</a>`
           : `<button class="btn-deshabilitado" disabled>No disponible</button>`}
       </div>
     `;
@@ -102,7 +103,9 @@ document.addEventListener("productosListos", () => {
             if (tallaSeleccionada) textoExtra += `Talla: ${tallaSeleccionada} `;
             if (colorSeleccionado) textoExtra += `Color: ${colorSeleccionado}`;
           }
+          const msgActualizado = textoWhatsAppProducto(p, textoExtra);
           btnWa.href = linkWhatsApp(p, textoExtra);
+          btnWa.setAttribute("data-wa-mensaje", msgActualizado);
         }
       });
     });
