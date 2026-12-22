@@ -95,8 +95,13 @@ function abrirSelectorWhatsApp(mensaje = "Hola, quiero más información") {
 
   modal.innerHTML = `
     <div style="background:#fff;color:#111;max-width:360px;width:100%;border-radius:14px;padding:1.25rem;box-shadow:0 12px 30px rgba(0,0,0,.25);">
-      <h3 style="margin:0 0 .35rem;font-size:1.1rem;">Elige un WhatsApp</h3>
-      <p style="margin:0 0 .85rem;font-size:.9rem;color:#555;">Selecciona por cuál número quieres consultar:</p>
+      <div style="display:flex;align-items:center;gap:.65rem;margin-bottom:.65rem;">
+        <img src="00Portada.jpg" alt="Glow & Style" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid rgba(212,175,55,.45);">
+        <div>
+          <h3 style="margin:0;font-size:1.05rem;">Glow & Style</h3>
+          <p style="margin:0;font-size:.82rem;color:#555;">Elige por cuál WhatsApp consultar:</p>
+        </div>
+      </div>
       ${linksHtml}
       <button type="button" id="cerrar-modal-wa" style="width:100%;margin-top:.4rem;padding:.65rem;border:1px solid #ddd;border-radius:10px;background:#f5f5f5;cursor:pointer;">Cancelar</button>
     </div>
