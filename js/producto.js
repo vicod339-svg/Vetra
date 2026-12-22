@@ -76,8 +76,6 @@ document.addEventListener("productosListos", () => {
 
       if (infoPrecio.monto && infoPrecio.moneda === "CUP") {
         textoExtra += ` | Total estimado: ${formatearCUP(infoPrecio.monto + mensajeriaSeleccionada.precio)}`;
-      } else if (infoPrecio.textoOriginal) {
-        textoExtra += ` | Producto: ${infoPrecio.textoOriginal} + Mensajería: ${tarifaCup} (no se suman por distinta moneda)`;
       }
     }
     return textoExtra.trim();
@@ -188,7 +186,7 @@ document.addEventListener("productosListos", () => {
             const totalCup = formatearCUP(infoPrecio.monto + mensajeriaSeleccionada.precio);
             resumenMensajeria.innerHTML = `Envío a <strong>${mensajeriaSeleccionada.zona}</strong>: <strong>${tarifaCup}</strong> · Total estimado: <strong>${totalCup}</strong>`;
           } else {
-            resumenMensajeria.innerHTML = `Envío a <strong>${mensajeriaSeleccionada.zona}</strong>: <strong>${tarifaCup}</strong> · Producto en <strong>USD</strong>: no se suman por distinta moneda.`;
+            resumenMensajeria.innerHTML = `Envío a <strong>${mensajeriaSeleccionada.zona}</strong>: <strong>${tarifaCup}</strong> · Pago al recibir.`;
           }
         } else {
           resumenMensajeria.textContent = "Pago al recibir · Mensajería en CUP · Elige tu zona para calcular el envío.";
