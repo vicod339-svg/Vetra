@@ -409,3 +409,59 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
 @keyframes brilloTexto {
   to { background-position: 200% center; }
 }
+
+/* === Selector de mensajería dentro del detalle del producto === */
+.bloque-mensajeria-producto {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: var(--sombra-suave);
+}
+
+.mensajeria-badge {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-exito);
+  margin-bottom: 0.65rem;
+}
+
+.mensajeria-label {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-primario);
+  margin-bottom: 0.5rem;
+}
+
+.select-mensajeria-producto {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--color-primario);
+  background: #fafafa;
+  border: 1.5px solid rgba(0, 0, 0, 0.14);
+  border-radius: var(--radio-btn);
+  outline: none;
+  cursor: pointer;
+  transition: var(--transicion);
+}
+
+.select-mensajeria-producto:focus {
+  border-color: var(--color-acento);
+  background: #fff;
+}
+
+.resumen-mensajeria-producto {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--color-texto-suave);
+  line-height: 1.45;
+}
+
+.resumen-mensajeria-producto strong {
+  color: var(--color-primario);
+}
