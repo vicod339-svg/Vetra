@@ -136,10 +136,30 @@ header nav a:hover::after { width: 100%; }
 .agotado { color: var(--color-agotado); }
 .poco-stock { color: var(--color-poco-stock); font-weight: 600; }
 
-/* ETIQUETAS FLOTANTES */
-.etiqueta { position: absolute; top: 15px; left: 15px; padding: 0.4rem 1rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.15); animation: pulse-badge 2s infinite; }
-.etiqueta.nuevo { background: var(--color-primario); color: #fff; }
-.etiqueta.oferta { background: var(--color-acento); color: #fff; }
+/* ETIQUETAS FLOTANTES (siempre rojo con letras blancas) */
+.card-producto .etiqueta,
+.etiqueta {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--color-acento) !important;
+  color: #fff !important;
+  max-width: calc(100% - 75px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 10;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  animation: pulse-badge 2s infinite;
+}
+.etiqueta.nuevo { background: var(--color-primario) !important; color: #fff !important; }
+.etiqueta.oferta { background: var(--color-acento) !important; color: #fff !important; }
 @keyframes pulse-badge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
 /* BOTONES PRODUCTO */
@@ -259,7 +279,14 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
   .galeria-contenedor { position: relative; top: 0; }
   .titulo-con-favorito h2 { font-size: 1.8rem; }
   
-  .etiqueta { top: 10px; left: 10px; padding: 0.3rem 0.8rem; font-size: 0.65rem; }
+  .card-producto .etiqueta,
+  .etiqueta {
+    top: 10px;
+    left: 10px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.65rem;
+    max-width: calc(100% - 62px);
+  }
 }
 
 .marca-logo {
