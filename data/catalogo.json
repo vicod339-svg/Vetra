@@ -1,8 +1,25 @@
 {
   "categorias": [
-    { "id": "ropa", "nombre": "Ropa", "icono": "👕" },
-    { "id": "belleza", "nombre": "Belleza", "icono": "💄" },
-    { "id": "electrodomesticos", "nombre": "Electrodomésticos", "icono": "🔌" }
+    {
+      "id": "ropa",
+      "nombre": "Ropa",
+      "icono": "👕"
+    },
+    {
+      "id": "belleza",
+      "nombre": "Belleza",
+      "icono": "💄"
+    },
+    {
+      "id": "electrodomesticos",
+      "nombre": "Electrodomésticos",
+      "icono": "🔌"
+    },
+    {
+      "id": "comida",
+      "nombre": "Comida",
+      "icono": "🍔"
+    }
   ],
   "productos": [
     {
@@ -14,11 +31,44 @@
       "stock": 10,
       "badge": "NUEVO",
       "disponible": true,
-      "imgs": ["img/camiseta-1.jpg"],
+      "imgs": [
+        "img/camiseta-1.jpg"
+      ],
       "descripcion": "Camiseta de algodón para uso diario.",
       "variantes": {
-        "tallas": ["S", "M", "L"],
-        "colores": ["Negro", "Blanco"]
+        "tallas": [
+          "S",
+          "M",
+          "L"
+        ],
+        "colores": [
+          "Negro",
+          "Blanco"
+        ]
+      }
+    },
+    {
+      "id": 1797939966340,
+      "nombre": "Pan",
+      "precio": 45,
+      "moneda": "USD",
+      "categoria": "comida",
+      "stock": 69,
+      "badge": "NUEVO",
+      "disponible": true,
+      "imgs": [
+        "img/Pan.jpg"
+      ],
+      "descripcion": "Lo mejor",
+      "variantes": {
+        "tallas": [
+          "L",
+          "F"
+        ],
+        "colores": [
+          "Verde",
+          "Rojo"
+        ]
       }
     }
   ]
