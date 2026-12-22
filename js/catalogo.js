@@ -1,106 +1,170 @@
-document.addEventListener("productosListos", () => {
-  const params = new URLSearchParams(location.search);
-  const catActiva = params.get("cat") || "todas";
-  let textoBusqueda = "";
-  let ordenActivo = "recientes";
+function escapeAtributoHTML(texto) {
+  return String(texto ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
 
-  const filtros = document.getElementById("filtros");
-  if (!filtros) return;
-  filtros.innerHTML = ""; 
-  
-  const todas = [{ id: "todas", nombre: "Todas" }, ...categorias];
+function normalizarBadge(badge) {
+  if (!badge) return "";
+  return String(badge)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
-  todas.forEach(cat => {
-    const btn = document.createElement("button");
-    btn.textContent = cat.nombre;
-    btn.className = cat.id === catActiva ? "filtro activo" : "filtro";
-    btn.onclick = () => location.href = `productos.html?cat=${cat.id}`;
-    filtros.appendChild(btn);
+let categoriaActiva = "todos";
+let textoBusqueda = "";
+let ordenActivo = "recientes";
+
+function obtenerCategoriaInicial() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("cat") || "todos";
+}
+
+function renderFiltros() {
+  const cont = document.getElementById("filtros");
+  if (!cont || !Array.isArray(CATEGORIAS)) return;
+
+  const botones = [
+    { slug: "todos", nombre: "Todos" },
+    ...CATEGORIAS.map((c) => ({ slug: c.slug, nombre: c.nombre }))
+  ];
+
+  cont.innerHTML = botones.map((b) => `
+    <button
+      type="button"
+      class="filtro-btn ${categoriaActiva === b.slug ? "activo" : ""}"
+      data-cat="${escapeAtributoHTML(b.slug)}"
+    >${escapeAtributoHTML(b.nombre)}</button>
+  `).join("");
+}
+
+function filtrarYOrdenarProductos() {
+  if (!Array.isArray(PRODUCTOS)) return [];
+
+  let lista = PRODUCTOS.filter((p) => {
+    const pasaCat = categoriaActiva === "todos" || p.categoria === categoriaActiva;
+    const q = textoBusqueda.trim().toLowerCase();
+    const pasaTexto = !q ||
+      String(p.nombre || "").toLowerCase().includes(q) ||
+      String(p.descripcion || "").toLowerCase().includes(q) ||
+      String(p.badge || "").toLowerCase().includes(q);
+    return pasaCat && pasaTexto;
   });
 
-  function normalizar(texto) {
-    return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (ordenActivo === "precio-asc") {
+    lista.sort((a, b) => Number(a.precio) - Number(b.precio));
+  } else if (ordenActivo === "precio-desc") {
+    lista.sort((a, b) => Number(b.precio) - Number(a.precio));
+  } else if (ordenActivo === "nombre") {
+    lista.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
   }
 
-  const contenedor = document.getElementById("catalogo");
+  return lista;
+}
+
+function renderCatalogo() {
+  const cont = document.getElementById("catalogo");
   const contador = document.getElementById("contador-resultados");
+  if (!cont) return;
 
-  function pintarProductos() {
-    const idsCategoriasActivas = categorias.map(c => c.id);
-    let lista = productos.filter(p => idsCategoriasActivas.includes(p.categoria));
+  const lista = filtrarYOrdenarProductos();
+  const favoritos = typeof obtenerFavoritos === "function" ? obtenerFavoritos() : [];
 
-    if (catActiva !== "todas") {
-      lista = lista.filter(p => p.categoria === catActiva);
-    }
-
-    if (textoBusqueda.trim() !== "") {
-      const q = normalizar(textoBusqueda.trim());
-      lista = lista.filter(p => normalizar(p.nombre).includes(q));
-    }
-
-    if (ordenActivo === "precio-asc") lista.sort((a, b) => a.precio - b.precio);
-    else if (ordenActivo === "precio-desc") lista.sort((a, b) => b.precio - a.precio);
-    else if (ordenActivo === "nombre") lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
-
-    if (textoBusqueda.trim() !== "") {
-      contador.textContent = `${lista.length} resultado${lista.length === 1 ? "" : "s"} para "${textoBusqueda}"`;
-    } else {
-      contador.textContent = "";
-    }
-
-    contenedor.innerHTML = "";
-    const favoritosActuales = obtenerFavoritos();
-
-    if (lista.length === 0) {
-      contenedor.innerHTML = `<p class="sin-resultados">No hay productos disponibles en esta categoría todavía.</p>`;
-      return;
-    }
-
-    lista.forEach(p => {
-      const esFavorito = favoritosActuales.includes(p.id);
-      const card = document.createElement("div");
-      card.className = "card-producto";
-      const msgWa = escapeAtributoHTML(textoWhatsAppProducto(p));
-      
-      card.innerHTML = `
-        ${p.badge ? `<span class="etiqueta ${p.badge.toLowerCase()}">${p.badge}</span>` : ''}
-        <button class="btn-favorito ${esFavorito ? 'activo' : ''}" data-id="${p.id}">${esFavorito ? '❤️' : '🤍'}</button>
-        <a href="producto.html?id=${p.id}">
-          <img src="${p.imgs[0]}" alt="${p.nombre}">
-        </a>
-        <h3>${p.nombre}</h3>
-        <p class="precio">${formatearPrecio(p)}</p>
-        <p class="estado ${claseStock(p)}">${textoStock(p)}</p>
-        ${p.disponible && p.stock > 0
-          ? `<a href="${linkWhatsApp(p)}" data-wa-mensaje="${msgWa}" target="_blank" class="btn-wa">💬 Consultar por WhatsApp</a>`
-          : `<button class="btn-deshabilitado" disabled>No disponible</button>`}
-      `;
-      contenedor.appendChild(card);
-    });
-
-    document.querySelectorAll(".btn-favorito").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        e.preventDefault(); 
-        const id = parseInt(e.target.getAttribute("data-id"));
-        toggleFavorito(id);
-        pintarProductos(); 
-      });
-    });
-
-    if (typeof aplicarAnimacionesScroll === "function") {
-        aplicarAnimacionesScroll();
-    }
+  if (contador) {
+    contador.textContent = `${lista.length} producto${lista.length === 1 ? "" : "s"} encontrado${lista.length === 1 ? "" : "s"}`;
   }
 
-  document.getElementById("buscador").addEventListener("input", (e) => {
-    textoBusqueda = e.target.value;
-    pintarProductos();
-  });
+  if (!lista.length) {
+    cont.innerHTML = `<p class="sin-resultados">No encontramos productos con ese filtro.</p>`;
+    return;
+  }
 
-  document.getElementById("orden").addEventListener("change", (e) => {
-    ordenActivo = e.target.value;
-    pintarProductos();
-  });
+  cont.innerHTML = lista.map((p) => {
+    const esFav = favoritos.includes(p.id);
+    const badgeSlug = normalizarBadge(p.badge);
+    const precioTexto = typeof formatearPrecio === "function"
+      ? formatearPrecio(p.precio, p.moneda)
+      : `$${p.precio} ${p.moneda || ""}`;
+    const mensajeWA = encodeURIComponent(
+      `Hola, me interesa el producto "${p.nombre}" (${precioTexto}) de Glow & Style.`
+    );
 
-  pintarProductos();
+    return `
+      <article class="card-producto">
+        <div class="card-img-wrap">
+          ${p.badge ? `<span class="etiqueta ${badgeSlug}">${escapeAtributoHTML(p.badge)}</span>` : ""}
+          <button
+            type="button"
+            class="btn-favorito ${esFav ? "activo" : ""}"
+            data-id="${p.id}"
+            aria-label="${esFav ? "Quitar de favoritos" : "Agregar a favoritos"}"
+          >${esFav ? "❤️" : "🤍"}</button>
+          <a href="producto.html?id=${p.id}">
+            <img src="${escapeAtributoHTML(p.imagen)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">
+          </a>
+        </div>
+        <div class="card-cuerpo">
+          <h3><a href="producto.html?id=${p.id}">${escapeAtributoHTML(p.nombre)}</a></h3>
+          <p class="precio">${escapeAtributoHTML(precioTexto)}</p>
+          <p class="estado ${p.disponible === false ? "agotado" : "disponible"}">
+            ${p.disponible === false ? "❌ Agotado" : "✅ Disponible"}
+          </p>
+          <a
+            href="https://wa.me/5358568507?text=${mensajeWA}"
+            target="_blank"
+            rel="noopener"
+            class="btn-wa"
+          >💬 Consultar por WhatsApp</a>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  categoriaActiva = obtenerCategoriaInicial();
+  renderFiltros();
+  renderCatalogo();
+
+  const filtrosEl = document.getElementById("filtros");
+  if (filtrosEl) {
+    filtrosEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filtro-btn");
+      if (!btn) return;
+      categoriaActiva = btn.dataset.cat || "todos";
+      renderFiltros();
+      renderCatalogo();
+    });
+  }
+
+  const buscador = document.getElementById("buscador");
+  if (buscador) {
+    buscador.addEventListener("input", (e) => {
+      textoBusqueda = e.target.value || "";
+      renderCatalogo();
+    });
+  }
+
+  const selectorOrden = document.getElementById("orden");
+  if (selectorOrden) {
+    selectorOrden.addEventListener("change", (e) => {
+      ordenActivo = e.target.value || "recientes";
+      renderCatalogo();
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".btn-favorito");
+    if (!btn || typeof toggleFavorito !== "function") return;
+    const id = parseInt(btn.dataset.id, 10);
+    if (!Number.isFinite(id)) return;
+    toggleFavorito(id);
+    renderCatalogo();
+  });
 });
