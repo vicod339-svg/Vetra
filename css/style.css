@@ -211,12 +211,12 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
 .scroll-reveal.visible { opacity: 1; transform: translateY(0); }
 
 /* ============================================
-   RESPONSIVE (Móviles) 
+   RESPONSIVE (Móviles)
    ============================================ */
 @media (max-width: 700px) {
   header { flex-direction: column; justify-content: center; padding: 1rem 1rem; gap: 1rem; background: rgba(255,255,255,0.95); }
   header .logo { font-size: 1.3rem; text-align: center; }
-  header nav { display: none; } 
+  header nav { display: none; }
 
   /* BARRA DE NAVEGACIÓN INFERIOR OPTIMIZADA */
   .nav-inferior {
@@ -230,7 +230,7 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
     -webkit-backdrop-filter: blur(20px);
     border-top: 1px solid rgba(0,0,0,0.05);
     justify-content: space-around;
-    padding: 0.4rem 0.5rem; /* Menos espacio interno */
+    padding: 0.4rem 0.5rem;
     z-index: 1000;
     box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
   }
@@ -240,45 +240,45 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.1rem; /* Icono y texto más juntos */
+    gap: 0.1rem;
     color: var(--color-texto-suave);
-    font-size: 0.65rem; /* Texto más pequeño */
+    font-size: 0.65rem;
     font-weight: 600;
     transition: var(--transicion);
     padding: 0.2rem 1rem;
   }
 
   .nav-item .icono { font-size: 1.1rem; transition: var(--transicion); filter: grayscale(1); opacity: 0.7; }
-  
+
   .nav-item:hover, .nav-item.activo { color: var(--color-primario); }
   .nav-item:hover .icono, .nav-item.activo .icono { filter: grayscale(0); opacity: 1; transform: translateY(-2px); }
 
   .seccion { padding: 3rem 1rem; }
-  .hero { padding: 6rem 1rem; min-height: 60vh; }
-  
+  .hero { padding: 6rem 1rem; min-height: 60vh; background-position: center 38% !important; }
+
   .grid-productos { grid-template-columns: repeat(2, 1fr); gap: 1rem; align-items: stretch; }
   .grid-categorias { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-  
+
   .card-categoria { padding: 1.5rem 0.5rem; }
   .card-categoria::after { display: none; }
   .card-categoria span { font-size: 2.5rem; }
   .card-categoria h3 { font-size: 0.95rem; line-height: 1.2; }
-  
+
   .card-producto { border-radius: 16px; }
   .card-producto h3 { font-size: .9rem; padding: 1rem .8rem .2rem; min-height: 3.8rem; }
   .precio { font-size: 1.05rem; padding: 0 .8rem; }
   .estado { font-size: .75rem; padding: .2rem .8rem 1rem; }
   .btn-wa { margin: auto .8rem .8rem; padding: .7rem .2rem; font-size: .85rem; border-radius: 8px; }
-  
+
   .filtros { padding: 0 1rem 1.5rem; gap: .5rem; }
   .filtro { padding: .5rem 1rem; font-size: .85rem; }
   .barra-controles { padding: 0 1rem; flex-direction: column; gap: .8rem; }
   .buscador, .selector-orden { width: 100%; padding: .9rem 1.2rem; }
-  
+
   .detalle { grid-template-columns: 1fr; gap: 2rem; padding: 2rem 1rem; }
   .galeria-contenedor { position: relative; top: 0; }
   .titulo-con-favorito h2 { font-size: 1.8rem; }
-  
+
   .card-producto .etiqueta,
   .etiqueta {
     top: 10px;
@@ -351,11 +351,17 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
   position: relative;
   width: 140px;
   height: 140px;
-  margin: 26px auto 18px auto; /* Centrado con las ramitas del fondo; sube o baja cambiando 26px */
+  margin: 68px auto 22px auto; /* Centrado con las ramitas del fondo */
   display: flex;
   align-items: center;
   justify-content: center;
   animation: flotarLogo 3.5s ease-in-out infinite alternate;
+}
+
+@media (max-width: 700px) {
+  .contenedor-logo-animado {
+    margin: 56px auto 20px auto; /* Ajuste fino para móvil */
+  }
 }
 
 .logo-animado {
