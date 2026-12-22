@@ -261,3 +261,19 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
   
   .etiqueta { top: 10px; left: 10px; padding: 0.3rem 0.8rem; font-size: 0.65rem; }
 }
+
+.marca-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+}
+
+.logo-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+}
