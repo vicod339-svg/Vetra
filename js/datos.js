@@ -132,17 +132,3 @@ function claseStock(p) {
   if (p.stock <= 5) return "poco-stock";
   return "disponible";
 }
-
-function obtenerFavoritos() {
-  const guardados = localStorage.getItem("favoritos");
-  return guardados ? JSON.parse(guardados) : [];
-}
-function guardarFavoritos(lista) {
-  localStorage.setItem("favoritos", JSON.stringify(lista));
-}
-function toggleFavorito(id) {
-  let favs = obtenerFavoritos();
-  if (favs.includes(id)) favs = favs.filter((favId) => favId !== id);
-  else favs.push(id);
-  guardarFavoritos(favs);
-}
