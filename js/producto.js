@@ -36,32 +36,29 @@ document.addEventListener("productosListos", () => {
       }
     }
 
+    const imgs = Array.isArray(p.imgs) ? p.imgs : [];
     let htmlMiniaturas = "";
-    if (p.imgs.length > 1) {
+    if (imgs.length > 1) {
       htmlMiniaturas = `
         <div class="galeria-miniaturas">
-          ${p.imgs.map((img, index) => `
+          ${imgs.map((img, index) => `
             <img src="${img}" class="miniatura ${index === 0 ? 'activa' : ''}" data-index="${index}" alt="Miniatura ${index + 1}">
           `).join("")}
         </div>
       `;
     }
 
-    const esFavorito = obtenerFavoritos().includes(p.id);
     const msgInicial = escapeAtributoHTML(textoWhatsAppProducto(p));
 
     cont.innerHTML = `
       <div class="galeria-contenedor">
-        <img src="${p.imgs[0]}" id="img-principal" class="img-principal" alt="${p.nombre}">
+        <img src="${imgs[0] || '00Portada.jpg'}" id="img-principal" class="img-principal" alt="${p.nombre}">
         ${htmlMiniaturas}
       </div>
       
       <div class="info">
         <div class="titulo-con-favorito">
           <h2>${p.nombre}</h2>
-          <button id="btn-fav-detalle" class="btn-favorito ${esFavorito ? 'activo' : ''}" data-id="${p.id}">
-            ${esFavorito ? '❤️' : '🤍'}
-          </button>
         </div>
         <p class="precio">${formatearPrecio(p)}</p>
         <p class="estado ${claseStock(p)}">${textoStock(p)}</p>
@@ -109,15 +106,5 @@ document.addEventListener("productosListos", () => {
         }
       });
     });
-
-    const btnFavDetalle = document.getElementById("btn-fav-detalle");
-    if (btnFavDetalle) {
-      btnFavDetalle.addEventListener("click", () => {
-        toggleFavorito(p.id);
-        const ahoraEsFav = obtenerFavoritos().includes(p.id);
-        btnFavDetalle.classList.toggle("activo", ahoraEsFav);
-        btnFavDetalle.textContent = ahoraEsFav ? "❤️" : "🤍";
-      });
-    }
   }
 });
