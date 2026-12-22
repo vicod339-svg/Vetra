@@ -17,11 +17,13 @@
     .form-group label { font-weight: 600; font-size: 0.9rem; }
     .form-group input, .form-group select, .form-group textarea { padding: 0.8rem; border: 1px solid var(--color-borde); border-radius: var(--radio-btn); font-family: inherit; font-size: 1rem; width: 100%; }
     .form-group input:focus, .form-group textarea:focus { border-color: var(--color-acento); outline: none; }
+
     .foto-input-group { display: flex; gap: 0.5rem; }
     .foto-input-group input { flex: 1; }
     .foto-input-group select { width: auto; cursor: pointer; font-weight: 600; background-color: #f0f0f0; }
     .preview-container { margin-top: 0.5rem; display: none; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--color-texto-suave); }
     .preview-container img { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; }
+
     .lista-productos, .lista-categorias { display: flex; flex-direction: column; gap: 1rem; }
     .item-producto, .item-categoria { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; border: 1px solid var(--color-borde); border-radius: var(--radio-btn); background: #fafafa; }
     .item-producto .img-info { display: flex; align-items: center; gap: 1rem; }
@@ -30,10 +32,15 @@
     .item-producto h3, .item-categoria h3 { font-size: 1rem; margin-bottom: 0.2rem; }
     .item-producto p, .item-categoria p { font-size: 0.85rem; color: var(--color-texto-suave); }
     .acciones-producto { display: flex; gap: 0.5rem; width: 100%; }
-    .btn-peligro { flex: 1; background: #ffe5e5; color: #c62828; border: 1px solid #ffcdcd; padding: 0.6rem; border-radius: var(--radio-btn); cursor: pointer; font-weight: 600; font-size: 0.9rem; }
-    .btn-editar { flex: 1; background: #e5f0ff; color: #1e40af; border: 1px solid #cddfff; padding: 0.6rem; border-radius: var(--radio-btn); cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .btn-peligro { flex: 1; background: #ffe5e5; color: #c62828; border: 1px solid #ffcdcd; padding: 0.6rem; border-radius: var(--radio-btn); cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
+    .btn-editar { flex: 1; background: #e5f0ff; color: #1e40af; border: 1px solid #cddfff; padding: 0.6rem; border-radius: var(--radio-btn); cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-guardar { background: var(--color-primario); color: #fff; padding: 1rem; border: none; border-radius: var(--radio-btn); font-weight: 600; cursor: pointer; width: 100%; margin-top: 1rem; font-size: 1rem; }
-    
+
+    .acciones-json { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+    .btn-exportar { background: var(--color-primario); color: #fff; border: none; padding: 0.85rem 1.25rem; border-radius: var(--radio-btn); font-weight: 600; cursor: pointer; }
+    .btn-importar { background: #e5f0ff; color: #1e40af; border: 1px solid #cddfff; padding: 0.85rem 1.25rem; border-radius: var(--radio-btn); font-weight: 600; cursor: pointer; }
+    .btn-reset { background: #ffe5e5; color: #c62828; border: 1px solid #ffcdcd; padding: 0.85rem 1.25rem; border-radius: var(--radio-btn); font-weight: 600; cursor: pointer; }
+
     .login-container { display: flex; justify-content: center; align-items: center; min-height: 80vh; }
     .login-box { background: var(--color-superficie); padding: 2.5rem; border-radius: var(--radio-tarjeta); box-shadow: var(--sombra-fuerte); width: 100%; max-width: 400px; text-align: center; }
     .login-box h2 { margin-bottom: 0.5rem; }
@@ -41,9 +48,9 @@
     .login-box input { width: 100%; padding: 1rem; border: 1px solid var(--color-borde); border-radius: var(--radio-btn); margin-bottom: 1rem; font-size: 1rem; text-align: center; letter-spacing: 2px; }
     .login-box button { width: 100%; padding: 1rem; background: var(--color-primario); color: #fff; border: none; border-radius: var(--radio-btn); font-weight: 600; cursor: pointer; font-size: 1rem; }
     .login-error { color: var(--color-agotado); font-size: 0.9rem; margin-bottom: 1rem; display: none; }
-    
-    @media (min-width: 700px) { 
-      .form-grid { grid-template-columns: 1fr 1fr; } 
+
+    @media (min-width: 700px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
       .item-producto, .item-categoria { flex-direction: row; align-items: center; }
       .acciones-producto { width: auto; flex-direction: row; }
       .btn-peligro, .btn-editar { flex: none; padding: 0.5rem 1rem; }
@@ -72,6 +79,24 @@
   </div>
 
   <main id="pantalla-admin" class="admin-container" style="display: none;">
+
+    <!-- SECCIÓN: PUBLICAR / RESPALDAR JSON -->
+    <div class="panel">
+      <h2>Publicar Catálogo (JSON Estático)</h2>
+      <p style="color: var(--color-texto-suave); margin-bottom: 0.75rem; font-size: 0.95rem;">
+        Los cambios se guardan en este navegador para previsualizar. Exporta <strong>catalogo.json</strong> y súbelo a <code>data/catalogo.json</code> en tu repositorio para que todos lo vean sin VPN.
+      </p>
+      <div class="acciones-json">
+        <button type="button" class="btn-exportar" onclick="exportarCatalogoJSON()">⬇️ Exportar catalogo.json</button>
+        <label class="btn-importar">
+          ⬆️ Importar JSON
+          <input type="file" id="input-importar-json" accept=".json,application/json" style="display:none;">
+        </label>
+        <button type="button" class="btn-reset" onclick="recargarDesdeArchivo()">🔄 Recargar desde data/catalogo.json</button>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: FORMULARIO PRODUCTO -->
     <div class="panel">
       <h2 id="titulo-formulario">Añadir Nuevo Producto</h2>
       <form id="form-producto">
@@ -88,7 +113,7 @@
             </div>
           </div>
         </div>
-        
+
         <div class="form-grid">
           <div class="form-group">
             <label>Categoría</label>
@@ -103,16 +128,17 @@
             <select id="prod-disponible"><option value="true">Disponible</option><option value="false">Agotado</option></select>
           </div>
         </div>
-        
+
         <div class="form-group">
-          <label>Nombre de la foto (sin extensión)</label>
+          <label>Nombre de la foto (sin extensión, dentro de img/)</label>
           <div class="foto-input-group">
-            <input type="text" id="prod-imgs" placeholder="Ej: blusa-roja" required oninput="actualizarPreview()">
+            <input type="text" id="prod-imgs" placeholder="Ej: camiseta-1" required oninput="actualizarPreview()">
             <select id="prod-extension">
               <option value=".jpg">.jpg</option>
               <option value=".png">.png</option>
               <option value=".jpeg">.jpeg</option>
               <option value=".webp">.webp</option>
+              <option value=".gif">.gif</option>
             </select>
           </div>
           <div id="preview-foto" class="preview-container">
@@ -131,11 +157,13 @@
       </form>
     </div>
 
+    <!-- SECCIÓN: LISTA PRODUCTOS -->
     <div class="panel">
       <h2>Gestionar Catálogo</h2>
       <div id="lista-admin" class="lista-productos"></div>
     </div>
 
+    <!-- SECCIÓN: GESTIONAR CATEGORÍAS -->
     <div class="panel">
       <h2>Gestionar Categorías</h2>
       <form id="form-categoria" style="display:flex; gap:0.5rem; margin-bottom:1.5rem; flex-wrap:wrap;">
@@ -150,31 +178,18 @@
 
   </main>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAjuNIn7LCeP6QFIFU2LuELsU6SbdAGFnk",
-      authDomain: "vetrashop.firebaseapp.com",
-      databaseURL: "https://vetrashop-default-rtdb.firebaseio.com",
-      projectId: "vetrashop",
-      storageBucket: "vetrashop.firebasestorage.app",
-      messagingSenderId: "612577114697",
-      appId: "1:612577114697:web:7a9d1a97ae8f4c750f5d98"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const dbProductosRef = ref(db, 'productos');
-    const dbCategoriasRef = ref(db, 'categorias');
-
-    const CLAVE_SECRETA = "Vetra2026!"; 
-    const BASE_IMG_URL = "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/";
+  <script>
+    const CLAVE_SECRETA = "Vetra2026!";
+    const STORAGE_KEY_CATALOGO = "vetraCatalogoLocal";
+    const BASE_IMG_URL = "img/";
 
     let productosAdmin = [];
-    let categoriasAdmin = [];
-    
+    let categoriasAdmin = [
+      { id: "ropa", nombre: "Ropa", icono: "👕" },
+      { id: "belleza", nombre: "Belleza", icono: "💄" },
+      { id: "electrodomesticos", nombre: "Electrodomésticos", icono: "🔌" }
+    ];
+
     const formProd = document.getElementById("form-producto");
     const formCat = document.getElementById("form-categoria");
     const listaProdDiv = document.getElementById("lista-admin");
@@ -184,16 +199,31 @@
     const selectExt = document.getElementById("prod-extension");
     const previewCont = document.getElementById("preview-foto");
     const previewImg = document.getElementById("preview-img");
+    const inputImportarJson = document.getElementById("input-importar-json");
+
+    function normalizarLista(data, fallback = []) {
+      if (!data) return fallback;
+      return Array.isArray(data) ? data.filter(Boolean) : Object.values(data).filter(Boolean);
+    }
+
+    function construirRutaImagen(nombreRaw, ext) {
+      let n = (nombreRaw || "").trim();
+      if (!n) return null;
+      if (n.startsWith("http") || n.startsWith("img/") || n.startsWith("./img/")) {
+        if (!n.startsWith("http") && !/\.(jpg|jpeg|png|webp|gif)$/i.test(n)) n += ext;
+        return n;
+      }
+      if (!/\.(jpg|jpeg|png|webp|gif)$/i.test(n)) n += ext;
+      return BASE_IMG_URL + n;
+    }
 
     window.actualizarPreview = function() {
       const nombre = inputImgs.value.split(",")[0].trim();
-      if (nombre === "") { previewCont.style.display = "none"; return; }
-      let url = nombre;
-      if (!url.startsWith("http")) {
-        if (!/\.(jpg|jpeg|png|webp|gif)$/i.test(url)) url += selectExt.value;
-        url = BASE_IMG_URL + url;
+      if (!nombre) {
+        previewCont.style.display = "none";
+        return;
       }
-      previewImg.src = url;
+      previewImg.src = construirRutaImagen(nombre, selectExt.value);
       previewCont.style.display = "flex";
     };
     selectExt.addEventListener("change", actualizarPreview);
@@ -212,23 +242,98 @@
       location.reload();
     };
 
+    function guardarCatalogoLocal() {
+      const payload = {
+        categorias: categoriasAdmin,
+        productos: productosAdmin
+      };
+      localStorage.setItem(STORAGE_KEY_CATALOGO, JSON.stringify(payload));
+    }
+
+    function renderizarTodo() {
+      renderizarListaCat();
+      actualizarSelectCategorias();
+      renderizarListaProd();
+    }
+
+    async function cargarCatalogoInicial(forzarArchivo = false) {
+      if (!forzarArchivo) {
+        const cache = localStorage.getItem(STORAGE_KEY_CATALOGO);
+        if (cache) {
+          try {
+            const parsed = JSON.parse(cache);
+            categoriasAdmin = normalizarLista(parsed.categorias, categoriasAdmin);
+            productosAdmin = normalizarLista(parsed.productos, []);
+            renderizarTodo();
+            return;
+          } catch (_) {
+            localStorage.removeItem(STORAGE_KEY_CATALOGO);
+          }
+        }
+      }
+
+      try {
+        const resp = await fetch("data/catalogo.json", { cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        categoriasAdmin = normalizarLista(data.categorias, categoriasAdmin);
+        productosAdmin = normalizarLista(data.productos, []);
+        guardarCatalogoLocal();
+      } catch (err) {
+        console.warn("No se pudo leer data/catalogo.json:", err);
+      }
+      renderizarTodo();
+    }
+
+    window.recargarDesdeArchivo = function() {
+      if (confirm("¿Sobrescribir los cambios locales con data/catalogo.json?")) {
+        localStorage.removeItem(STORAGE_KEY_CATALOGO);
+        cargarCatalogoInicial(true);
+      }
+    };
+
+    window.exportarCatalogoJSON = function() {
+      const payload = JSON.stringify(
+        { categorias: categoriasAdmin, productos: productosAdmin },
+        null,
+        2
+      );
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "catalogo.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    };
+
+    inputImportarJson.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          categoriasAdmin = normalizarLista(data.categorias, []);
+          productosAdmin = normalizarLista(data.productos, []);
+          guardarCatalogoLocal();
+          renderizarTodo();
+          alert("Catálogo importado y guardado en este navegador.");
+        } catch (err) {
+          alert("JSON inválido: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
     function mostrarPanel() {
       document.getElementById("pantalla-login").style.display = "none";
       document.getElementById("pantalla-admin").style.display = "block";
       document.getElementById("btn-salir").style.display = "block";
-      
-      onValue(dbProductosRef, (snapshot) => {
-        const data = snapshot.val();
-        productosAdmin = data ? Object.values(data) : []; 
-        renderizarListaProd();
-      });
-
-      onValue(dbCategoriasRef, (snapshot) => {
-        const data = snapshot.val();
-        categoriasAdmin = data ? Object.values(data) : [];
-        renderizarListaCat();
-        actualizarSelectCategorias();
-      });
+      cargarCatalogoInicial(false);
     }
 
     function actualizarSelectCategorias() {
@@ -247,14 +352,20 @@
 
     function renderizarListaCat() {
       listaCatDiv.innerHTML = "";
-      if (categoriasAdmin.length === 0) { listaCatDiv.innerHTML = "<p style='color:#666;'>No hay categorías.</p>"; return; }
+      if (categoriasAdmin.length === 0) {
+        listaCatDiv.innerHTML = "<p style='color:#666;'>No hay categorías creadas.</p>";
+        return;
+      }
       categoriasAdmin.forEach(c => {
         const div = document.createElement("div");
         div.className = "item-categoria";
         div.innerHTML = `
           <div class="info" style="display:flex; align-items:center; gap:10px;">
             <span style="font-size:1.5rem;">${c.icono}</span>
-            <div><h3>${c.nombre}</h3><p>ID: ${c.id}</p></div>
+            <div>
+              <h3>${c.nombre}</h3>
+              <p>ID: ${c.id}</p>
+            </div>
           </div>
           <div class="acciones-producto">
             <button class="btn-peligro" onclick="eliminarCategoria('${c.id}')">Eliminar</button>
@@ -265,33 +376,11 @@
       });
     }
 
-    function renderizarListaProd() {
-      listaProdDiv.innerHTML = "";
-      if (productosAdmin.length === 0) { listaProdDiv.innerHTML = "<p style='text-align:center; color:#666;'>No hay productos.</p>"; return; }
-      productosAdmin.forEach(p => {
-        const div = document.createElement("div");
-        div.className = "item-producto";
-        div.innerHTML = `
-          <div class="img-info">
-            <img src="${p.imgs[0]}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/70?text=Sin+Foto'">
-            <div class="info">
-              <h3>${p.nombre}</h3>
-              <p>${p.moneda === 'CUP' ? 'CUP ' + p.precio.toFixed(2) : '$' + p.precio.toFixed(2)} — Stock: ${p.stock}</p>
-            </div>
-          </div>
-          <div class="acciones-producto">
-            <button class="btn-peligro" onclick="eliminarProducto(${p.id})">Eliminar</button>
-            <button class="btn-editar" onclick="editarProducto(${p.id})">Editar</button>
-          </div>
-        `;
-        listaProdDiv.appendChild(div);
-      });
-    }
-
     window.eliminarCategoria = function(id) {
-      if (confirm("¿Eliminar categoría?")) {
+      if (confirm("¿Seguro que quieres eliminar esta categoría? Los productos dentro de ella se ocultarán de la tienda.")) {
         categoriasAdmin = categoriasAdmin.filter(c => c.id !== id);
-        set(dbCategoriasRef, categoriasAdmin);
+        guardarCatalogoLocal();
+        renderizarTodo();
       }
     };
 
@@ -305,7 +394,8 @@
     };
 
     window.limpiarCatForm = function() {
-      formCat.reset(); document.getElementById("cat-id").value = "";
+      formCat.reset();
+      document.getElementById("cat-id").value = "";
       document.getElementById("btn-cancel-cat").style.display = "none";
     };
 
@@ -313,27 +403,64 @@
       e.preventDefault();
       const idEditando = document.getElementById("cat-id").value;
       const nombre = document.getElementById("cat-nombre").value.trim();
-      const idGenerado = idEditando ? idEditando : nombre.toLowerCase().replace(/\s+/g, '').normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const idGenerado = idEditando
+        ? idEditando
+        : nombre.toLowerCase().replace(/\s+/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-      const nuevaCat = { id: idGenerado, nombre: nombre, icono: document.getElementById("cat-icono").value.trim() };
+      const nuevaCat = {
+        id: idGenerado,
+        nombre: nombre,
+        icono: document.getElementById("cat-icono").value.trim()
+      };
 
       if (idEditando) {
         const index = categoriasAdmin.findIndex(c => c.id === idEditando);
-        categoriasAdmin[index] = nuevaCat;
+        if (index !== -1) categoriasAdmin[index] = nuevaCat;
       } else {
-        if (categoriasAdmin.some(c => c.id === idGenerado)) return alert("La categoría ya existe.");
+        if (categoriasAdmin.some(c => c.id === idGenerado)) return alert("Esa categoría ya existe.");
         categoriasAdmin.push(nuevaCat);
       }
 
-      set(dbCategoriasRef, categoriasAdmin).then(() => {
-        limpiarCatForm(); alert("Categoría guardada.");
-      });
+      guardarCatalogoLocal();
+      limpiarCatForm();
+      renderizarTodo();
+      alert("Categoría guardada en el navegador. Recuerda exportar catalogo.json para publicar.");
     });
+
+    function renderizarListaProd() {
+      listaProdDiv.innerHTML = "";
+      if (productosAdmin.length === 0) {
+        listaProdDiv.innerHTML = "<p style='text-align:center; color:#666;'>No hay productos. Agrega el primero.</p>";
+        return;
+      }
+      productosAdmin.forEach(p => {
+        const imgSrc = (p.imgs && p.imgs[0]) ? p.imgs[0] : "img/camiseta-1.jpg";
+        const monto = Number(p.precio);
+        const precioTexto = Number.isFinite(monto) ? monto.toFixed(2) : "0.00";
+        const div = document.createElement("div");
+        div.className = "item-producto";
+        div.innerHTML = `
+          <div class="img-info">
+            <img src="${imgSrc}" alt="${p.nombre}" onerror="this.src='img/camiseta-1.jpg'">
+            <div class="info">
+              <h3>${p.nombre}</h3>
+              <p>${p.moneda === "CUP" ? "CUP " + precioTexto : "$" + precioTexto} — Stock: ${p.stock}</p>
+            </div>
+          </div>
+          <div class="acciones-producto">
+            <button class="btn-peligro" onclick="eliminarProducto(${p.id})">Eliminar</button>
+            <button class="btn-editar" onclick="editarProducto(${p.id})">Editar</button>
+          </div>
+        `;
+        listaProdDiv.appendChild(div);
+      });
+    }
 
     window.eliminarProducto = function(id) {
       if (confirm("¿Eliminar producto?")) {
         productosAdmin = productosAdmin.filter(p => p.id !== id);
-        set(dbProductosRef, productosAdmin);
+        guardarCatalogoLocal();
+        renderizarListaProd();
       }
     };
 
@@ -348,33 +475,40 @@
       document.getElementById("prod-categoria").value = p.categoria;
       document.getElementById("prod-stock").value = p.stock;
       document.getElementById("prod-badge").value = p.badge || "";
-      document.getElementById("prod-disponible").value = p.disponible.toString();
-      
-      let primeraImg = p.imgs[0];
+      document.getElementById("prod-disponible").value = String(Boolean(p.disponible));
+
+      const primeraImg = (p.imgs && p.imgs[0]) || "";
       let nombreLimpio = primeraImg;
       let extDetectada = ".jpg";
+
       if (primeraImg.startsWith(BASE_IMG_URL)) {
-        nombreLimpio = primeraImg.replace(BASE_IMG_URL, "");
-        const partes = nombreLimpio.split(".");
-        if (partes.length > 1) { extDetectada = "." + partes.pop(); nombreLimpio = partes.join("."); }
+        nombreLimpio = primeraImg.slice(BASE_IMG_URL.length);
       }
+      const matchExt = nombreLimpio.match(/\.(jpg|jpeg|png|webp|gif)$/i);
+      if (matchExt) {
+        extDetectada = matchExt[0].toLowerCase();
+        nombreLimpio = nombreLimpio.slice(0, -matchExt[0].length);
+      }
+
       document.getElementById("prod-imgs").value = nombreLimpio;
       const opcionExt = Array.from(selectExt.options).find(opt => opt.value === extDetectada);
       selectExt.value = opcionExt ? extDetectada : ".jpg";
       actualizarPreview();
 
-      document.getElementById("prod-desc").value = p.descripcion;
+      document.getElementById("prod-desc").value = p.descripcion || "";
       document.getElementById("prod-tallas").value = p.variantes && p.variantes.tallas ? p.variantes.tallas.join(", ") : "";
       document.getElementById("prod-colores").value = p.variantes && p.variantes.colores ? p.variantes.colores.join(", ") : "";
       document.getElementById("btn-cancelar").style.display = "block";
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     window.limpiarFormulario = function() {
-      formProd.reset(); document.getElementById("prod-id").value = "";
+      formProd.reset();
+      document.getElementById("prod-id").value = "";
       document.getElementById("titulo-formulario").textContent = "Añadir Nuevo Producto";
       document.getElementById("btn-cancelar").style.display = "none";
-      previewCont.style.display = "none"; selectExt.value = ".jpg";
+      previewCont.style.display = "none";
+      selectExt.value = ".jpg";
     };
 
     formProd.addEventListener("submit", (e) => {
@@ -382,45 +516,43 @@
       const idEditando = document.getElementById("prod-id").value;
       const ext = selectExt.value;
       const nombresImgs = document.getElementById("prod-imgs").value.split(",");
-      
-      const imgsArray = nombresImgs.map(nombre => {
-        let n = nombre.trim();
-        if (n === "") return null;
-        if (n.startsWith("http")) return n;
-        if (!/\.(jpg|jpeg|png|webp|gif)$/i.test(n)) n += ext;
-        return BASE_IMG_URL + n;
-      }).filter(n => n !== null);
 
-      const tallasArray = document.getElementById("prod-tallas").value.split(",").map(t => t.trim()).filter(t => t !== "");
-      const coloresArray = document.getElementById("prod-colores").value.split(",").map(c => c.trim()).filter(c => c !== "");
+      const imgsArray = nombresImgs
+        .map(nombre => construirRutaImagen(nombre, ext))
+        .filter(n => n !== null);
+
+      const tallasArray = document.getElementById("prod-tallas").value.split(",").map(t => t.trim()).filter(Boolean);
+      const coloresArray = document.getElementById("prod-colores").value.split(",").map(c => c.trim()).filter(Boolean);
+
       const variantes = {};
       if (tallasArray.length > 0) variantes.tallas = tallasArray;
       if (coloresArray.length > 0) variantes.colores = coloresArray;
 
       const nuevoProducto = {
-        id: idEditando ? parseInt(idEditando) : Date.now(),
-        nombre: document.getElementById("prod-nombre").value,
+        id: idEditando ? parseInt(idEditando, 10) : Date.now(),
+        nombre: document.getElementById("prod-nombre").value.trim(),
         precio: parseFloat(document.getElementById("prod-precio").value),
         moneda: document.getElementById("prod-moneda").value,
         categoria: document.getElementById("prod-categoria").value,
-        stock: parseInt(document.getElementById("prod-stock").value),
-        badge: document.getElementById("prod-badge").value.toUpperCase(),
+        stock: parseInt(document.getElementById("prod-stock").value, 10),
+        badge: document.getElementById("prod-badge").value.trim().toUpperCase(),
         disponible: document.getElementById("prod-disponible").value === "true",
-        imgs: imgsArray,
-        descripcion: document.getElementById("prod-desc").value,
+        imgs: imgsArray.length > 0 ? imgsArray : ["img/camiseta-1.jpg"],
+        descripcion: document.getElementById("prod-desc").value.trim(),
         variantes: Object.keys(variantes).length > 0 ? variantes : null
       };
 
       if (idEditando) {
-        const index = productosAdmin.findIndex(p => p.id === parseInt(idEditando));
-        productosAdmin[index] = nuevoProducto;
+        const index = productosAdmin.findIndex(p => p.id === parseInt(idEditando, 10));
+        if (index !== -1) productosAdmin[index] = nuevoProducto;
       } else {
         productosAdmin.push(nuevoProducto);
       }
 
-      set(dbProductosRef, productosAdmin).then(() => {
-        limpiarFormulario(); alert("¡Producto guardado!");
-      });
+      guardarCatalogoLocal();
+      renderizarListaProd();
+      limpiarFormulario();
+      alert("¡Producto guardado en el navegador! Exporta catalogo.json para publicar.");
     });
 
     document.addEventListener("DOMContentLoaded", () => {
