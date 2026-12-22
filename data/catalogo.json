@@ -1,0 +1,25 @@
+{
+  "categorias": [
+    { "id": "ropa", "nombre": "Ropa", "icono": "👕" },
+    { "id": "belleza", "nombre": "Belleza", "icono": "💄" },
+    { "id": "electrodomesticos", "nombre": "Electrodomésticos", "icono": "🔌" }
+  ],
+  "productos": [
+    {
+      "id": 1,
+      "nombre": "Camiseta básica",
+      "precio": 15,
+      "moneda": "USD",
+      "categoria": "ropa",
+      "stock": 10,
+      "badge": "NUEVO",
+      "disponible": true,
+      "imgs": ["img/camiseta-1.jpg"],
+      "descripcion": "Camiseta de algodón para uso diario.",
+      "variantes": {
+        "tallas": ["S", "M", "L"],
+        "colores": ["Negro", "Blanco"]
+      }
+    }
+  ]
+}
