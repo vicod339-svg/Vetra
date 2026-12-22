@@ -1,63 +1,55 @@
-const WHATSAPP = "5354525901"; 
+const WHATSAPP = "5354525901";
+const STORAGE_KEY_CATALOGO = "vetraCatalogoLocal";
 
-// Categorías por defecto (solo se usan si la base de datos está vacía)
 let categorias = [
   { id: "ropa", nombre: "Ropa", icono: "👕" },
   { id: "belleza", nombre: "Belleza", icono: "💄" },
-  { id: "electrodomesticos", nombre: "Electrodomésticos", icono: "🔌" },
+  { id: "electrodomesticos", nombre: "Electrodomésticos", icono: "🔌" }
 ];
 
 let productos = [];
 
+function normalizarLista(data, fallback = []) {
+  if (!data) return fallback;
+  return Array.isArray(data) ? data.filter(Boolean) : Object.values(data).filter(Boolean);
+}
+
+function aplicarCatalogo(data) {
+  categorias = normalizarLista(data?.categorias, categorias);
+  productos = normalizarLista(data?.productos, []);
+  document.dispatchEvent(new Event("productosListos"));
+}
+
 async function cargarDatos() {
-  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
-  const { getDatabase, ref, onValue } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAjuNIn7LCeP6QFIFU2LuELsU6SbdAGFnk",
-    authDomain: "vetrashop.firebaseapp.com",
-    databaseURL: "https://vetrashop-default-rtdb.firebaseio.com",
-    projectId: "vetrashop",
-    storageBucket: "vetrashop.firebasestorage.app",
-    messagingSenderId: "612577114697",
-    appId: "1:612577114697:web:7a9d1a97ae8f4c750f5d98"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-
-  // Escuchar Categorías
-  const catRef = ref(db, 'categorias');
-  onValue(catRef, (snapshot) => {
-    const data = snapshot.val();
-    // CONVERSIÓN CLAVE PARA GITHUB: Si hay datos, los convertimos en un Array real
-    if (data) {
-      categorias = Array.isArray(data) ? data : Object.values(data); 
+  const cacheLocal = localStorage.getItem(STORAGE_KEY_CATALOGO);
+  if (cacheLocal) {
+    try {
+      aplicarCatalogo(JSON.parse(cacheLocal));
+    } catch (_) {
+      localStorage.removeItem(STORAGE_KEY_CATALOGO);
     }
-    
-    // Escuchar Productos (dentro de categorías para asegurar el orden)
-    const prodRef = ref(db, 'productos');
-    onValue(prodRef, (snapshotProd) => {
-      const dataProd = snapshotProd.val();
-      // CONVERSIÓN CLAVE: Convertimos los productos a un Array real
-      productos = dataProd ? (Array.isArray(dataProd) ? dataProd : Object.values(dataProd)) : [];
-      
-      // Disparamos el evento UNA SOLA VEZ, cuando todo está listo
-      document.dispatchEvent(new Event('productosListos'));
-    });
-  });
+  }
+
+  try {
+    const resp = await fetch("data/catalogo.json", { cache: "no-store" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    localStorage.setItem(STORAGE_KEY_CATALOGO, JSON.stringify(data));
+    aplicarCatalogo(data);
+  } catch (err) {
+    console.error("No se pudo cargar data/catalogo.json:", err);
+    if (!cacheLocal) {
+      document.dispatchEvent(new Event("productosListos"));
+    }
+  }
 }
 
 cargarDatos();
 
-// ============================================
-// FORMATEO DE PRECIOS 
-// ============================================
 function formatearPrecio(p) {
-  if (p.moneda === "CUP") {
-    return `$${p.precio.toFixed(2)} CUP`;
-  }
-  return `$${p.precio.toFixed(2)} USD`;
+  const monto = Number(p.precio);
+  const texto = Number.isFinite(monto) ? monto.toFixed(2) : "0.00";
+  return p.moneda === "CUP" ? `$${texto} CUP` : `$${texto} USD`;
 }
 
 function linkWhatsApp(producto, extra = "") {
@@ -82,10 +74,12 @@ function obtenerFavoritos() {
   const guardados = localStorage.getItem("favoritos");
   return guardados ? JSON.parse(guardados) : [];
 }
-function guardarFavoritos(lista) { localStorage.setItem("favoritos", JSON.stringify(lista)); }
+function guardarFavoritos(lista) {
+  localStorage.setItem("favoritos", JSON.stringify(lista));
+}
 function toggleFavorito(id) {
   let favs = obtenerFavoritos();
-  if (favs.includes(id)) favs = favs.filter(favId => favId !== id);
+  if (favs.includes(id)) favs = favs.filter((favId) => favId !== id);
   else favs.push(id);
   guardarFavoritos(favs);
 }
