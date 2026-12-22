@@ -42,6 +42,9 @@ function renderDestacados() {
     const badgeTexto = p.badge || p.etiqueta || "";
     const badgeSlug = normalizarBadgeGS(badgeTexto);
     const imgSrc = obtenerImagenProducto(p);
+    const msgWA = typeof textoWhatsAppProducto === "function"
+      ? textoWhatsAppProducto(p)
+      : `Hola, me interesa: ${p.nombre}`;
 
     return `
       <article class="card-producto">
@@ -60,6 +63,7 @@ function renderDestacados() {
         <p class="estado ${claseStock(p)}">${escapeAtributoHTML(textoStock(p))}</p>
         <a
           href="${escapeAtributoHTML(linkWhatsApp(p))}"
+          data-wa-mensaje="${escapeAtributoHTML(msgWA)}"
           target="_blank"
           rel="noopener"
           class="btn-wa"
