@@ -304,3 +304,27 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
   flex-shrink: 0;
   border: 1px solid rgba(212, 175, 55, 0.45);
 }
+
+/* Cartelitos flotantes completos y sin recorte */
+.card-producto .etiqueta,
+.etiqueta {
+  max-width: calc(100% - 20px);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.15;
+  text-align: center;
+  word-break: break-word;
+}
+
+@media (max-width: 700px) {
+  .card-producto .etiqueta,
+  .etiqueta {
+    top: 8px;
+    left: 8px;
+    padding: 0.28rem 0.55rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.02em;
+    max-width: calc(100% - 16px);
+  }
+}
