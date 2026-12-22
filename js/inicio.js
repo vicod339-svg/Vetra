@@ -5,7 +5,7 @@ document.addEventListener("productosListos", () => {
   
   categorias.forEach(cat => {
     const a = document.createElement("a");
-    a.href = `productos.html?cat=${cat.id}`;
+    a.href ?cat=${cat.id}`;
     a.className = "card-categoria";
     a.innerHTML = `<span>${cat.icono}</span><h3>${cat.nombre}</h3>`;
     contCat.appendChild(a);
