@@ -24,6 +24,11 @@
       "id": "manicura",
       "nombre": "Manicura",
       "icono": "💅"
+    },
+    {
+      "id": "ropareciclada",
+      "nombre": "Ropa Reciclada",
+      "icono": "♻️"
     }
   ],
   "productos": [
@@ -344,6 +349,21 @@
           "Amarillo"
         ]
       }
+    },
+    {
+      "id": 1797983807458,
+      "nombre": "Mini Borlas De Maquillaje",
+      "precio": 150,
+      "moneda": "CUP",
+      "categoria": "belleza",
+      "stock": 99,
+      "badge": "OFERTA",
+      "disponible": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/mini-bolas-de-maquillaje-1.jpg"
+      ],
+      "descripcion": "​Características:\n​-Diseño de gota con banda para ajuste en el dedo  \n-​Ideal para aplicar corrector, polvos y sellar ojeras  \n​-Textura ultra suave y aterciopelada de alta precisión  \n​-Tamaño mini portátil, perfecto para retoques rápidos  \n-​Lavables, reutilizables y de acabado natural",
+      "variantes": null
     }
   ]
 }
