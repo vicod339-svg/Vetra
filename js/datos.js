@@ -70,7 +70,7 @@ function linkWhatsApp(producto, extra = "") {
 }
 
 function escapeAtributoHTML(texto) {
-  return String(texto)
+  return String(texto ?? "")
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
