@@ -73,7 +73,6 @@ function renderCatalogo() {
   if (!cont) return;
 
   const lista = filtrarYOrdenarProductos();
-  const favoritos = obtenerFavoritos();
 
   if (contador) {
     contador.textContent = `${lista.length} producto${lista.length === 1 ? "" : "s"} encontrado${lista.length === 1 ? "" : "s"}`;
@@ -85,7 +84,6 @@ function renderCatalogo() {
   }
 
   cont.innerHTML = lista.map((p) => {
-    const esFav = favoritos.includes(p.id);
     const badgeTexto = p.badge || p.etiqueta || "";
     const badgeSlug = normalizarBadgeGS(badgeTexto);
     const imgSrc = obtenerImagenProducto(p);
@@ -99,12 +97,6 @@ function renderCatalogo() {
           ${badgeTexto ? `<span class="etiqueta ${badgeSlug}">${escapeAtributoHTML(badgeTexto)}</span>` : ""}
           ${imgSrc ? `<img src="${escapeAtributoHTML(imgSrc)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">` : `<div class="sin-foto">Sin imagen</div>`}
         </a>
-        <button
-          type="button"
-          class="btn-favorito ${esFav ? "activo" : ""}"
-          data-id="${escapeAtributoHTML(p.id)}"
-          aria-label="${esFav ? "Quitar de favoritos" : "Agregar a favoritos"}"
-        >${esFav ? "❤️" : "🤍"}</button>
         <h3><a href="producto.html?id=${encodeURIComponent(p.id)}">${escapeAtributoHTML(p.nombre)}</a></h3>
         <p class="precio">${escapeAtributoHTML(formatearPrecio(p))}</p>
         <p class="estado ${claseStock(p)}">${escapeAtributoHTML(textoStock(p))}</p>
@@ -154,15 +146,6 @@ document.addEventListener("DOMContentLoaded", () => {
       renderCatalogo();
     });
   }
-
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".btn-favorito");
-    if (!btn || !btn.closest("#catalogo")) return;
-    const id = btn.dataset.id;
-    const numId = Number(id);
-    toggleFavorito(Number.isFinite(numId) && String(numId) === String(id) ? numId : id);
-    renderCatalogo();
-  });
 });
 
 document.addEventListener("productosListos", pintarCatalogo);
