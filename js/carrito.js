@@ -55,7 +55,7 @@
     const raw = localStorage.getItem(ENVIO_ACTIVO_KEY);
     if (raw === "1") return true;
     if (raw === "0") return false;
-    return false; // Por defecto pregunta/no asume mensajería
+    return false;
   }
 
   function guardarQuiereMensajeria(activa) {
@@ -76,8 +76,10 @@
   function normalizarVariantes(variantes) {
     if (!variantes || typeof variantes !== "object") return "";
     const partes = [];
-    if (variantes.talla) partes.push(`Talla: ${variantes.talla}`);
-    if (variantes.color) partes.push(`Color: ${variantes.color}`);
+    const talla = String(variantes.talla || "").trim();
+    const color = String(variantes.color || "").trim();
+    if (talla) partes.push(`Talla: ${talla}`);
+    if (color) partes.push(`Color: ${color}`);
     return partes.join(" · ");
   }
 
@@ -174,12 +176,56 @@
     };
   }
 
-  function armarMensajePedido(items, totales) {
-    const lineas = items.map((item, idx) => {
+  function agruparItemsParaMensaje(items) {
+    const grupos = new Map();
+
+    for (const item of items) {
+      const moneda = item.moneda === "CUP" ? "CUP" : "USD";
+      const idKey = `${String(item.id ?? item.nombre).trim()}__${moneda}`;
+      const cant = Number(item.cantidad) || 0;
+      const precio = Number(item.precio) || 0;
       const vText = normalizarVariantes(item.variantes);
-      const varSuffix = vText ? ` [${vText}]` : "";
-      const lineTotal = (Number(item.precio) * Number(item.cantidad)).toFixed(2);
-      return `${idx + 1}. ${item.cantidad}x ${item.nombre}${varSuffix} — $${lineTotal} ${item.moneda}`;
+
+      if (!grupos.has(idKey)) {
+        grupos.set(idKey, {
+          nombre: item.nombre,
+          moneda,
+          cantidadTotal: 0,
+          subtotal: 0,
+          variantesMap: new Map()
+        });
+      }
+
+      const grupo = grupos.get(idKey);
+      grupo.cantidadTotal += cant;
+      grupo.subtotal += precio * cant;
+
+      const vKey = vText || "__SIN_ESPECIFICAR__";
+      grupo.variantesMap.set(vKey, (grupo.variantesMap.get(vKey) || 0) + cant);
+    }
+
+    return Array.from(grupos.values());
+  }
+
+  function armarMensajePedido(items, totales) {
+    const grupos = agruparItemsParaMensaje(items);
+
+    const lineas = grupos.map((g, idx) => {
+      const entradas = Array.from(g.variantesMap.entries());
+      const soloSinEspecificar = entradas.length === 1 && entradas[0][0] === "__SIN_ESPECIFICAR__";
+      const soloUnaVariante = entradas.length === 1 && entradas[0][0] !== "__SIN_ESPECIFICAR__";
+
+      let detalle = "";
+      if (soloUnaVariante) {
+        detalle = ` [${entradas[0][0]}]`;
+      } else if (!soloSinEspecificar) {
+        const partes = entradas.map(([vKey, cant]) =>
+          vKey === "__SIN_ESPECIFICAR__" ? `${cant}x sin especificar` : `${cant}x ${vKey}`
+        );
+        detalle = ` (${partes.join(", ")})`;
+      }
+
+      return `${idx + 1}. ${g.cantidadTotal}x ${g.nombre}${detalle} — $${g.subtotal.toFixed(2)} ${g.moneda}`;
     });
 
     const resumen = [
@@ -330,7 +376,7 @@
           <img src="${esc(item.imagen)}" alt="${esc(item.nombre)}">
           <div class="dnd-carrito-info">
             <h4>${esc(item.nombre)}</h4>
-            ${vText ? `<small>${esc(vText)}</small>` : ""}
+            <small>${esc(vText || "Sin talla/color especificado")}</small>
             <div class="dnd-carrito-precio">$${Number(item.precio).toFixed(2)} ${esc(item.moneda)}</div>
             <div class="dnd-carrito-controles">
               <button type="button" data-accion="menos">−</button>
