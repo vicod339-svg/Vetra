@@ -2,25 +2,27 @@
   const CARRITO_STORAGE_KEY = "dndGlowCarritoV1";
   const ENVIO_STORAGE_KEY = "dndGlowEnvioZonaV1";
 
-  // 17 zonas de mensajería en CUP (mantén o ajusta tarifas según tu tabla vigente)
+  // Tarifas definitivas de mensajería en CUP para D&D Glow
   const ZONAS_ENVIO_CUP = [
-    { zona: "Plaza de la Revolución", tarifa: 500 },
-    { zona: "Centro Habana", tarifa: 500 },
-    { zona: "Habana Vieja", tarifa: 500 },
-    { zona: "Cerro", tarifa: 600 },
-    { zona: "Vedado / Miramar (Playa)", tarifa: 600 },
-    { zona: "Diez de Octubre", tarifa: 700 },
-    { zona: "Marianao", tarifa: 700 },
-    { zona: "Boyeros", tarifa: 900 },
-    { zona: "Arroyo Naranjo", tarifa: 900 },
-    { zona: "San Miguel del Padrón", tarifa: 900 },
-    { zona: "Guanabacoa", tarifa: 1000 },
-    { zona: "Regla", tarifa: 1000 },
-    { zona: "Habana del Este", tarifa: 1200 },
-    { zona: "Cotorro", tarifa: 1300 },
-    { zona: "La Lisa", tarifa: 1000 },
-    { zona: "Bauta / Caimito (Artemisa)", tarifa: 1500 },
-    { zona: "Artemisa cabecera", tarifa: 2000 }
+    { zona: "La Lisa", tarifa: 2000 },
+    { zona: "Marianao", tarifa: 2500 },
+    { zona: "Bauta", tarifa: 2500 },
+    { zona: "Playa", tarifa: 3000 },
+    { zona: "Cerro", tarifa: 3000 },
+    { zona: "San Miguel", tarifa: 3000 },
+    { zona: "Santa Fe", tarifa: 3000 },
+    { zona: "Caimito", tarifa: 3000 },
+    { zona: "Vedado", tarifa: 3500 },
+    { zona: "Nuevo Vedado", tarifa: 3500 },
+    { zona: "Centro Habana", tarifa: 3500 },
+    { zona: "Habana Vieja", tarifa: 3500 },
+    { zona: "Boyeros", tarifa: 3500 },
+    { zona: "Arroyo Naranjo", tarifa: 3500 },
+    { zona: "10 de Octubre", tarifa: 3500 },
+    { zona: "Regla", tarifa: 4000 },
+    { zona: "Guanabacoa", tarifa: 4000 },
+    { zona: "Cotorro", tarifa: 4000 },
+    { zona: "Alamar", tarifa: 4500 }
   ];
 
   function leerCarrito() {
@@ -302,8 +304,11 @@
         <select id="dnd-select-zona" class="dnd-select-zona">${opcionesZona}</select>
       ` : ""}
       <div class="dnd-totales">
-        ${totales.subtotalUSD > 0 ? `<div><span>Subtotal USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>` : ""} ${totales.subtotalCUP > 0 ? ` <div><span>Subtotal CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>
-          <div><span>Envío (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div> <div class="total-destacado"><span>Total CUP</span><strong>$${totales.totalCUPConEnvio.toFixed(2)} CUP</strong></div>
+        ${totales.subtotalUSD > 0 ? `<div><span>Subtotal USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>` : ""}
+        ${totales.subtotalCUP > 0 ? `
+          <div><span>Subtotal CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>
+          <div><span>Envío (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div>
+          <div class="total-destacado"><span>Total CUP</span><strong>$${totales.totalCUPConEnvio.toFixed(2)} CUP</strong></div>
         ` : ""}
       </div>
       <button type="button" id="dnd-enviar-wa" class="dnd-btn-enviar-wa">💬 Enviar pedido por WhatsApp</button>
