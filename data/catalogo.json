@@ -364,6 +364,36 @@
       ],
       "descripcion": "​Características:\n​-Diseño de gota con banda para ajuste en el dedo  \n-​Ideal para aplicar corrector, polvos y sellar ojeras  \n​-Textura ultra suave y aterciopelada de alta precisión  \n​-Tamaño mini portátil, perfecto para retoques rápidos  \n-​Lavables, reutilizables y de acabado natural",
       "variantes": null
+    },
+    {
+      "id": 1797985719952,
+      "nombre": "Set Skincare SPA",
+      "precio": 5,
+      "moneda": "USD",
+      "categoria": "belleza",
+      "stock": 99,
+      "badge": "",
+      "disponible": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/set-skincare-spa-1.jpg"
+      ],
+      "descripcion": "Diadema + 2 Muñequeras\nUltra suave y absorbente",
+      "variantes": null
+    },
+    {
+      "id": 1797985898394,
+      "nombre": "Mini Esponjas de Maquillaje",
+      "precio": 150,
+      "moneda": "CUP",
+      "categoria": "belleza",
+      "stock": 99,
+      "badge": "",
+      "disponible": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/mini-esponjas-maquillaje-1.jpg"
+      ],
+      "descripcion": "Tamaño mini (ideal para ojeras, ojos y nariz)  \n​Precisión para áreas pequeñas y difíciles  \n​Ultra suave, compacta y sin látex  \n​Crece al humedecer para mayor suavidad",
+      "variantes": null
     }
   ]
 }
