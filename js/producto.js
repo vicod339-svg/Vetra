@@ -139,7 +139,7 @@ document.addEventListener("productosListos", () => {
           <div class="grupo-variante">
             <p class="etiqueta-variante">Talla:</p>
             <div class="opciones-variante">
-              ${p.variantes.tallas.map(t => `<button type="button" class="opcion-btn" data-tipo="talla" data-valor="${t}">${t}</button>`).join("")}
+              ${p.variantes.tallas.map(t => `<button type="button" class="opcion-btn" data-tipo="talla" data-valor="${escaparTexto(t)}">${escaparTexto(t)}</button>`).join("")}
             </div>
           </div>
         `;
@@ -149,7 +149,7 @@ document.addEventListener("productosListos", () => {
           <div class="grupo-variante">
             <p class="etiqueta-variante">Color:</p>
             <div class="opciones-variante">
-              ${p.variantes.colores.map(c => `<button type="button" class="opcion-btn" data-tipo="color" data-valor="${c}">${c}</button>`).join("")}
+              ${p.variantes.colores.map(c => `<button type="button" class="opcion-btn" data-tipo="color" data-valor="${escaparTexto(c)}">${escaparTexto(c)}</button>`).join("")}
             </div>
           </div>
         `;
@@ -190,13 +190,13 @@ document.addEventListener("productosListos", () => {
 
     cont.innerHTML = `
       <div class="galeria-contenedor">
-        <img src="${imgs[0] || "00Portada.jpg"}" id="img-principal" class="img-principal" alt="${p.nombre}">
+        <img src="${imgs[0] || "00Portada.jpg"}" id="img-principal" class="img-principal" alt="${escaparTexto(p.nombre)}">
         ${htmlMiniaturas}
       </div>
 
       <div class="info">
         <div class="titulo-con-favorito">
-          <h2>${p.nombre}</h2>
+          <h2>${escaparTexto(p.nombre)}</h2>
         </div>
         <p class="precio">${formatearPrecio(p)}</p>
         <p class="estado ${claseStock(p)}">${textoStock(p)}</p>
@@ -204,7 +204,10 @@ document.addEventListener("productosListos", () => {
         ${htmlVariantes}
         ${htmlMensajeria}
         ${p.disponible && p.stock > 0
-          ? `<a href="${linkWhatsApp(p)}" id="btn-wa-dinamico" data-wa-mensaje="${msgInicial}" target="_blank" class="btn-wa grande">💬 Consultar por WhatsApp</a>`
+          ? `
+            <button type="button" id="btn-add-carrito-detalle" class="dnd-btn-add-detalle" data-dnd-prod-id="${escaparTexto(p.id)}">🛒 Añadir al carrito</button>
+            <a href="${linkWhatsApp(p)}" id="btn-wa-dinamico" data-wa-mensaje="${msgInicial}" target="_blank" class="btn-wa grande">💬 Consultar por WhatsApp</a>
+          `
           : `<button class="btn-deshabilitado" disabled>No disponible</button>`}
       </div>
     `;
@@ -223,6 +226,7 @@ document.addEventListener("productosListos", () => {
     const selectMensajeria = document.getElementById("select-mensajeria-producto");
     const resumenMensajeria = document.getElementById("resumen-mensajeria-producto");
     const btnWa = document.getElementById("btn-wa-dinamico");
+    const btnAddCarrito = document.getElementById("btn-add-carrito-detalle");
 
     function actualizarWhatsAppYResumen() {
       const infoPrecio = obtenerInfoPrecioProducto(p);
@@ -271,5 +275,19 @@ document.addEventListener("productosListos", () => {
         actualizarWhatsAppYResumen();
       });
     }
+
+    if (btnAddCarrito) {
+      btnAddCarrito.addEventListener("click", () => {
+        const variantes = (tallaSeleccionada || colorSeleccionado)
+          ? { talla: tallaSeleccionada, color: colorSeleccionado }
+          : null;
+
+        if (window.DNDCarrito && typeof window.DNDCarrito.agregar === "function") {
+          window.DNDCarrito.agregar(p, { cantidad: 1, variantes });
+        }
+      });
+    }
+
+    document.dispatchEvent(new Event("detalleProductoListo"));
   }
 });
