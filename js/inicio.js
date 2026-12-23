@@ -22,7 +22,7 @@ function renderCategorias() {
     const slug = cat.slug || cat.id || "";
     return `
       <a href="productos.html?cat=${encodeURIComponent(slug)}" class="card-categoria">
-        <span>${cat.icono || "✨"}</span>
+        <span>${escapeAtributoHTML(cat.icono || "✨")}</span>
         <h3>${escapeAtributoHTML(cat.nombre)}</h3>
       </a>
     `;
@@ -47,7 +47,7 @@ function renderDestacados() {
     return `
       <article class="card-producto">
         <a href="producto.html?id=${encodeURIComponent(p.id)}">
-          ${badgeTexto ? `<span class="etiqueta ${badgeSlug}">${escapeAtributoHTML(badgeTexto)}</span>` : ""}
+          ${badgeTexto ? `<span class="etiqueta ${escapeAtributoHTML(badgeSlug)}">${escapeAtributoHTML(badgeTexto)}</span>` : ""}
           ${imgSrc ? `<img src="${escapeAtributoHTML(imgSrc)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">` : `<div class="sin-foto">Sin imagen</div>`}
         </a>
         <h3><a href="producto.html?id=${encodeURIComponent(p.id)}">${escapeAtributoHTML(p.nombre)}</a></h3>
