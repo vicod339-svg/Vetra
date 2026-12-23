@@ -23,13 +23,13 @@
       <span>•</span>
       <span>💳 Paga al recibir</span>
       <span>•</span>
-      <span>📱 WA: +53 5856 8507 / +53 5197 9049</span>
+      <span>📱 WA: +53 5856 8507 / +53 5197 9049 / +53 5197 8894</span>
       <span>•</span>
       <span>✨ Envíos a casi todos los lugares de La Habana y Artemisa</span>
       <span>•</span>
       <span>💳 Paga al recibir</span>
       <span>•</span>
-      <span>📱 WA: +53 5856 8507 / +53 5197 9049</span>
+      <span>📱 WA: +53 5856 8507 / +53 5197 9049 / +53 5197 8894</span>
     </div>
   </div>
 
@@ -43,6 +43,9 @@
     
     <nav>
       <a href="productos.html">Productos</a>
+      <button type="button" class="filtro" onclick="window.DNDCarrito && window.DNDCarrito.abrir()">
+        🛒 Carrito <span class="dnd-carrito-badge" data-carrito-contador style="display:none">0</span>
+      </button>
       <a href="https://wa.me/5358568507" data-wa-mensaje="Hola, quiero más información" target="_blank" class="btn-wa-nav">💬 WhatsApp</a>
     </nav>
   </header>
@@ -66,7 +69,7 @@
   </main>
 
   <footer>
-    <p>© 2026 D&amp;D Glow · Moda &amp; Skincare · La Habana y Artemisa · WA: +53 5856 8507 / +53 5197 9049</p>
+    <p>© 2026 D&amp;D Glow · Moda &amp; Skincare · La Habana y Artemisa · WA: +53 5856 8507 / +53 5197 9049 / +53 5197 8894</p>
   </footer>
 
   <a href="https://wa.me/5358568507?text=Hola%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n"
@@ -82,10 +85,15 @@
       <span class="icono">👕</span>
       <span>Productos</span>
     </a>
+    <button type="button" class="nav-item" style="background:none;border:none;" onclick="window.DNDCarrito && window.DNDCarrito.abrir()">
+      <span class="icono">🛒</span>
+      <span>Carrito <span data-carrito-contador style="display:none">0</span></span>
+    </button>
   </nav>
 
   <script src="js/datos.js"></script>
   <script src="js/catalogo.js"></script>
   <script src="js/efectos.js"></script>
+  <script src="js/carrito.js"></script>
 </body>
 </html>
