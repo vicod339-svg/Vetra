@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acceso Seguro — Vetra Shop</title>
+  <title>Panel de Catálogo — D&amp;D Glow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -24,6 +24,14 @@
     .preview-container { margin-top: 0.5rem; display: none; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--color-texto-suave); }
     .preview-container img { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; }
 
+    .combos-box { border: 1px dashed var(--color-borde); border-radius: var(--radio-btn); padding: 1rem; background: #fafafa; margin-bottom: 1rem; }
+    .combos-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .combos-header h3 { font-size: 0.95rem; margin: 0; }
+    .btn-add-combo { background: #eef2ff; color: #1e3a8a; border: 1px solid #c7d2fe; padding: 0.45rem 0.8rem; border-radius: var(--radio-btn); font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    .combo-row { display: grid; grid-template-columns: 1fr 1fr 110px auto; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+    .combo-row input { padding: 0.55rem 0.65rem; border: 1px solid var(--color-borde); border-radius: var(--radio-btn); font-size: 0.92rem; width: 100%; }
+    .btn-del-combo { background: #ffe5e5; color: #c62828; border: 1px solid #ffcdcd; padding: 0.55rem 0.75rem; border-radius: var(--radio-btn); cursor: pointer; font-weight: 700; }
+
     .lista-productos, .lista-categorias { display: flex; flex-direction: column; gap: 1rem; }
     .item-producto, .item-categoria { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; border: 1px solid var(--color-borde); border-radius: var(--radio-btn); background: #fafafa; }
     .item-producto .img-info { display: flex; align-items: center; gap: 1rem; }
@@ -41,50 +49,34 @@
     .btn-importar { background: #e5f0ff; color: #1e40af; border: 1px solid #cddfff; padding: 0.85rem 1.25rem; border-radius: var(--radio-btn); font-weight: 600; cursor: pointer; }
     .btn-reset { background: #ffe5e5; color: #c62828; border: 1px solid #ffcdcd; padding: 0.85rem 1.25rem; border-radius: var(--radio-btn); font-weight: 600; cursor: pointer; }
 
-    .login-container { display: flex; justify-content: center; align-items: center; min-height: 80vh; }
-    .login-box { background: var(--color-superficie); padding: 2.5rem; border-radius: var(--radio-tarjeta); box-shadow: var(--sombra-fuerte); width: 100%; max-width: 400px; text-align: center; }
-    .login-box h2 { margin-bottom: 0.5rem; }
-    .login-box p { color: var(--color-texto-suave); margin-bottom: 2rem; font-size: 0.9rem; }
-    .login-box input { width: 100%; padding: 1rem; border: 1px solid var(--color-borde); border-radius: var(--radio-btn); margin-bottom: 1rem; font-size: 1rem; text-align: center; letter-spacing: 2px; }
-    .login-box button { width: 100%; padding: 1rem; background: var(--color-primario); color: #fff; border: none; border-radius: var(--radio-btn); font-weight: 600; cursor: pointer; font-size: 1rem; }
-    .login-error { color: var(--color-agotado); font-size: 0.9rem; margin-bottom: 1rem; display: none; }
-
     @media (min-width: 700px) {
       .form-grid { grid-template-columns: 1fr 1fr; }
       .item-producto, .item-categoria { flex-direction: row; align-items: center; }
       .acciones-producto { width: auto; flex-direction: row; }
       .btn-peligro, .btn-editar { flex: none; padding: 0.5rem 1rem; }
     }
-    @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .combo-row { grid-template-columns: 1fr 1fr; }
+    }
   </style>
 </head>
 <body style="padding-bottom: 0;">
 
   <header>
-    <h1 class="logo">VETRA<span style="color:var(--color-acento)">·</span>ADMIN</h1>
+    <h1 class="logo">D&amp;D GLOW<span style="color:var(--color-acento)">·</span>ADMIN</h1>
     <nav>
       <a href="index.html">Volver a la tienda</a>
-      <a href="#" id="btn-salir" style="display:none; color: var(--color-agotado);" onclick="cerrarSesion()">Cerrar Sesión</a>
     </nav>
   </header>
 
-  <div id="pantalla-login" class="login-container">
-    <div class="login-box">
-      <h2>Acceso Restringido</h2>
-      <p>Introduce la contraseña de administrador.</p>
-      <div id="error-login" class="login-error">Contraseña incorrecta. Intenta de nuevo.</div>
-      <input type="password" id="input-password" placeholder="••••••••" onkeypress="if(event.key === 'Enter') verificarPassword()">
-      <button onclick="verificarPassword()">Entrar al Panel</button>
-    </div>
-  </div>
-
-  <main id="pantalla-admin" class="admin-container" style="display: none;">
+  <main id="pantalla-admin" class="admin-container">
 
     <!-- SECCIÓN: PUBLICAR / RESPALDAR JSON -->
     <div class="panel">
       <h2>Publicar Catálogo (JSON Estático)</h2>
       <p style="color: var(--color-texto-suave); margin-bottom: 0.75rem; font-size: 0.95rem;">
-        Los cambios se guardan en este navegador para previsualizar. Exporta <strong>catalogo.json</strong> y súbelo a <code>data/catalogo.json</code> en tu repositorio para que todos lo vean sin VPN.
+        Los cambios se guardan en este navegador para previsualizar. Exporta <strong>catalogo.json</strong> y súbelo a <code>data/catalogo.json</code> en tu repositorio para publicar.
       </p>
       <div class="acciones-json">
         <button type="button" class="btn-exportar" onclick="exportarCatalogoJSON()">⬇️ Exportar catalogo.json</button>
@@ -119,7 +111,7 @@
             <label>Categoría</label>
             <select id="prod-categoria"></select>
           </div>
-          <div class="form-group"><label>Stock</label><input type="number" id="prod-stock" required></div>
+          <div class="form-group"><label>Stock total (opcional si usas combinaciones)</label><input type="number" id="prod-stock" min="0" value="0" required></div>
         </div>
         <div class="form-grid">
           <div class="form-group"><label>Etiqueta (opcional)</label><input type="text" id="prod-badge" placeholder="Ej: NUEVO"></div>
@@ -148,10 +140,24 @@
         </div>
 
         <div class="form-group"><label>Descripción</label><textarea id="prod-desc" rows="2" required></textarea></div>
+
         <div class="form-grid">
-          <div class="form-group"><label>Tallas (coma)</label><input type="text" id="prod-tallas" placeholder="S, M, L"></div>
-          <div class="form-group"><label>Colores (coma)</label><input type="text" id="prod-colores" placeholder="Rojo, Azul"></div>
+          <div class="form-group"><label>Tallas generales (coma, opcional)</label><input type="text" id="prod-tallas" placeholder="S, M, L"></div>
+          <div class="form-group"><label>Colores generales (coma, opcional)</label><input type="text" id="prod-colores" placeholder="Rojo, Azul"></div>
         </div>
+
+        <!-- COMBINACIONES EXACTAS TALLA + COLOR + STOCK -->
+        <div class="combos-box">
+          <div class="combos-header">
+            <div>
+              <h3>Combinaciones exactas disponibles (recomendado)</h3>
+              <small style="color:var(--color-texto-suave);">Ej: fila 1 = Talla <strong>S</strong> + Color <strong>Verde</strong> (stock 3); fila 2 = Talla <strong>L</strong> + Color <strong>Negro</strong> (stock 2).</small>
+            </div>
+            <button type="button" class="btn-add-combo" onclick="agregarFilaCombinacion()">+ Añadir combinación</button>
+          </div>
+          <div id="lista-combinaciones"></div>
+        </div>
+
         <button type="submit" class="btn-guardar">Guardar Producto</button>
         <button type="button" id="btn-cancelar" style="display:none; width:100%; margin-top:0.5rem; background:#eee; color:#333; border:none; padding:1rem; border-radius:var(--radio-btn); font-weight:600; cursor:pointer;" onclick="limpiarFormulario()">Cancelar Edición</button>
       </form>
@@ -179,7 +185,6 @@
   </main>
 
   <script>
-    const CLAVE_SECRETA = "Vetra2026!";
     const STORAGE_KEY_CATALOGO = "vetraCatalogoLocal";
     const BASE_IMG_URL = "img/";
 
@@ -194,6 +199,7 @@
     const formCat = document.getElementById("form-categoria");
     const listaProdDiv = document.getElementById("lista-admin");
     const listaCatDiv = document.getElementById("lista-categorias");
+    const listaCombosDiv = document.getElementById("lista-combinaciones");
     const selectCat = document.getElementById("prod-categoria");
     const inputImgs = document.getElementById("prod-imgs");
     const selectExt = document.getElementById("prod-extension");
@@ -228,19 +234,30 @@
     };
     selectExt.addEventListener("change", actualizarPreview);
 
-    window.verificarPassword = function() {
-      if (document.getElementById("input-password").value === CLAVE_SECRETA) {
-        sessionStorage.setItem("vetraAdminAuth", "true");
-        mostrarPanel();
-      } else {
-        document.getElementById("error-login").style.display = "block";
-      }
-    };
+    function agregarFilaCombinacion(combo = { talla: "", color: "", stock: 1 }) {
+      const row = document.createElement("div");
+      row.className = "combo-row";
+      row.innerHTML = `
+        <input type="text" class="combo-talla" placeholder="Talla (ej. S)" value="${String(combo.talla || "").replace(/"/g, "&quot;")}">
+        <input type="text" class="combo-color" placeholder="Color (ej. Verde)" value="${String(combo.color || "").replace(/"/g, "&quot;")}">
+        <input type="number" class="combo-stock" min="0" placeholder="Stock" value="${Number.isFinite(Number(combo.stock)) ? Number(combo.stock) : 1}">
+        <button type="button" class="btn-del-combo" title="Quitar combinación">✕</button>
+      `;
+      row.querySelector(".btn-del-combo").addEventListener("click", () => row.remove());
+      listaCombosDiv.appendChild(row);
+    }
+    window.agregarFilaCombinacion = agregarFilaCombinacion;
 
-    window.cerrarSesion = function() {
-      sessionStorage.removeItem("vetraAdminAuth");
-      location.reload();
-    };
+    function leerCombinacionesFormulario() {
+      const rows = Array.from(listaCombosDiv.querySelectorAll(".combo-row"));
+      return rows
+        .map(row => ({
+          talla: row.querySelector(".combo-talla").value.trim(),
+          color: row.querySelector(".combo-color").value.trim(),
+          stock: Math.max(0, parseInt(row.querySelector(".combo-stock").value, 10) || 0)
+        }))
+        .filter(c => c.talla || c.color);
+    }
 
     function guardarCatalogoLocal() {
       const payload = {
@@ -328,13 +345,6 @@
       reader.readAsText(file);
       e.target.value = "";
     });
-
-    function mostrarPanel() {
-      document.getElementById("pantalla-login").style.display = "none";
-      document.getElementById("pantalla-admin").style.display = "block";
-      document.getElementById("btn-salir").style.display = "block";
-      cargarCatalogoInicial(false);
-    }
 
     function actualizarSelectCategorias() {
       selectCat.innerHTML = "";
@@ -437,6 +447,8 @@
         const imgSrc = (p.imgs && p.imgs[0]) ? p.imgs[0] : "img/camiseta-1.jpg";
         const monto = Number(p.precio);
         const precioTexto = Number.isFinite(monto) ? monto.toFixed(2) : "0.00";
+        const combosCount = Array.isArray(p.variantes?.combinaciones) ? p.variantes.combinaciones.length : 0;
+        const extraCombos = combosCount > 0 ? ` · ${combosCount} comb.` : "";
         const div = document.createElement("div");
         div.className = "item-producto";
         div.innerHTML = `
@@ -444,7 +456,7 @@
             <img src="${imgSrc}" alt="${p.nombre}" onerror="this.src='img/camiseta-1.jpg'">
             <div class="info">
               <h3>${p.nombre}</h3>
-              <p>${p.moneda === "CUP" ? "CUP " + precioTexto : "$" + precioTexto} — Stock: ${p.stock}</p>
+              <p>${p.moneda === "CUP" ? "CUP " + precioTexto : "$" + precioTexto} — Stock: ${p.stock}${extraCombos}</p>
             </div>
           </div>
           <div class="acciones-producto">
@@ -498,6 +510,12 @@
       document.getElementById("prod-desc").value = p.descripcion || "";
       document.getElementById("prod-tallas").value = p.variantes && p.variantes.tallas ? p.variantes.tallas.join(", ") : "";
       document.getElementById("prod-colores").value = p.variantes && p.variantes.colores ? p.variantes.colores.join(", ") : "";
+
+      listaCombosDiv.innerHTML = "";
+      if (Array.isArray(p.variantes?.combinaciones)) {
+        p.variantes.combinaciones.forEach(c => agregarFilaCombinacion(c));
+      }
+
       document.getElementById("btn-cancelar").style.display = "block";
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -505,10 +523,12 @@
     window.limpiarFormulario = function() {
       formProd.reset();
       document.getElementById("prod-id").value = "";
+      document.getElementById("prod-stock").value = "0";
       document.getElementById("titulo-formulario").textContent = "Añadir Nuevo Producto";
       document.getElementById("btn-cancelar").style.display = "none";
       previewCont.style.display = "none";
       selectExt.value = ".jpg";
+      listaCombosDiv.innerHTML = "";
     };
 
     formProd.addEventListener("submit", (e) => {
@@ -521,12 +541,26 @@
         .map(nombre => construirRutaImagen(nombre, ext))
         .filter(n => n !== null);
 
-      const tallasArray = document.getElementById("prod-tallas").value.split(",").map(t => t.trim()).filter(Boolean);
-      const coloresArray = document.getElementById("prod-colores").value.split(",").map(c => c.trim()).filter(Boolean);
+      const combinaciones = leerCombinacionesFormulario();
+      const tallasManuales = document.getElementById("prod-tallas").value.split(",").map(t => t.trim()).filter(Boolean);
+      const coloresManuales = document.getElementById("prod-colores").value.split(",").map(c => c.trim()).filter(Boolean);
+
+      const tallasArray = combinaciones.length > 0
+        ? Array.from(new Set(combinaciones.map(c => c.talla).filter(Boolean)))
+        : tallasManuales;
+
+      const coloresArray = combinaciones.length > 0
+        ? Array.from(new Set(combinaciones.map(c => c.color).filter(Boolean)))
+        : coloresManuales;
 
       const variantes = {};
       if (tallasArray.length > 0) variantes.tallas = tallasArray;
       if (coloresArray.length > 0) variantes.colores = coloresArray;
+      if (combinaciones.length > 0) variantes.combinaciones = combinaciones;
+
+      const stockInput = parseInt(document.getElementById("prod-stock").value, 10) || 0;
+      const stockCombinaciones = combinaciones.reduce((acc, c) => acc + c.stock, 0);
+      const stockFinal = combinaciones.length > 0 ? (stockCombinaciones || stockInput) : stockInput;
 
       const nuevoProducto = {
         id: idEditando ? parseInt(idEditando, 10) : Date.now(),
@@ -534,7 +568,7 @@
         precio: parseFloat(document.getElementById("prod-precio").value),
         moneda: document.getElementById("prod-moneda").value,
         categoria: document.getElementById("prod-categoria").value,
-        stock: parseInt(document.getElementById("prod-stock").value, 10),
+        stock: stockFinal,
         badge: document.getElementById("prod-badge").value.trim().toUpperCase(),
         disponible: document.getElementById("prod-disponible").value === "true",
         imgs: imgsArray.length > 0 ? imgsArray : ["img/camiseta-1.jpg"],
@@ -556,7 +590,7 @@
     });
 
     document.addEventListener("DOMContentLoaded", () => {
-      if (sessionStorage.getItem("vetraAdminAuth") === "true") mostrarPanel();
+      cargarCatalogoInicial(false);
     });
   </script>
 </body>
