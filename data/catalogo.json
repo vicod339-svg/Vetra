@@ -211,11 +211,11 @@
       "precio": 17,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 2,
       "badge": "",
       "disponible": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/juego-pantaloneta-1.jpg"
+        "img/juego-pantaloneta-1.jpg"
       ],
       "descripcion": "Set Dos Piezas de Pantaloneta",
       "variantes": {
@@ -226,6 +226,18 @@
         "colores": [
           "Negro",
           "Amarillo"
+        ],
+        "combinaciones": [
+          {
+            "talla": "M",
+            "color": "Negro",
+            "stock": 1
+          },
+          {
+            "talla": "L",
+            "color": "Amarillo",
+            "stock": 1
+          }
         ]
       }
     },
