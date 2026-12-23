@@ -1,0 +1,425 @@
+(() => {
+  const CARRITO_STORAGE_KEY = "dndGlowCarritoV1";
+  const ENVIO_STORAGE_KEY = "dndGlowEnvioZonaV1";
+
+  // 17 zonas de mensajería en CUP (mantén o ajusta tarifas según tu tabla vigente)
+  const ZONAS_ENVIO_CUP = [
+    { zona: "Plaza de la Revolución", tarifa: 500 },
+    { zona: "Centro Habana", tarifa: 500 },
+    { zona: "Habana Vieja", tarifa: 500 },
+    { zona: "Cerro", tarifa: 600 },
+    { zona: "Vedado / Miramar (Playa)", tarifa: 600 },
+    { zona: "Diez de Octubre", tarifa: 700 },
+    { zona: "Marianao", tarifa: 700 },
+    { zona: "Boyeros", tarifa: 900 },
+    { zona: "Arroyo Naranjo", tarifa: 900 },
+    { zona: "San Miguel del Padrón", tarifa: 900 },
+    { zona: "Guanabacoa", tarifa: 1000 },
+    { zona: "Regla", tarifa: 1000 },
+    { zona: "Habana del Este", tarifa: 1200 },
+    { zona: "Cotorro", tarifa: 1300 },
+    { zona: "La Lisa", tarifa: 1000 },
+    { zona: "Bauta / Caimito (Artemisa)", tarifa: 1500 },
+    { zona: "Artemisa cabecera", tarifa: 2000 }
+  ];
+
+  function leerCarrito() {
+    try {
+      const raw = localStorage.getItem(CARRITO_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function guardarCarrito(items) {
+    localStorage.setItem(CARRITO_STORAGE_KEY, JSON.stringify(items));
+    actualizarContadorUI();
+    renderPanelCarrito();
+  }
+
+  function leerZonaEnvio() {
+    const guardada = localStorage.getItem(ENVIO_STORAGE_KEY);
+    if (guardada && ZONAS_ENVIO_CUP.some((z) => z.zona === guardada)) {
+      return guardada;
+    }
+    return ZONAS_ENVIO_CUP[0].zona;
+  }
+
+  function normalizarVariantes(variantes) {
+    if (!variantes || typeof variantes !== "object") return "";
+    const partes = [];
+    if (variantes.talla) partes.push(`Talla: ${variantes.talla}`);
+    if (variantes.color) partes.push(`Color: ${variantes.color}`);
+    return partes.join(" · ");
+  }
+
+  function construirClaveItem(producto, variantes) {
+    const vText = normalizarVariantes(variantes);
+    return `${producto.id}__${vText}`;
+  }
+
+  function obtenerImagenSafe(producto) {
+    if (Array.isArray(producto?.imgs) && producto.imgs[0]) return producto.imgs[0];
+    if (Array.isArray(producto?.imagenes) && producto.imagenes[0]) return producto.imagenes[0];
+    return producto?.imagen || producto?.foto || producto?.img || "00Portada.jpg";
+  }
+
+  function agregarAlCarrito(producto, opciones = {}) {
+    if (!producto || producto.disponible === false || Number(producto.stock) === 0) return;
+
+    const cantidad = Math.max(1, Number(opciones.cantidad || 1));
+    const variantes = opciones.variantes || null;
+    const clave = construirClaveItem(producto, variantes);
+    const items = leerCarrito();
+    const existente = items.find((i) => i.clave === clave);
+
+    if (existente) {
+      existente.cantidad += cantidad;
+    } else {
+      items.push({
+        clave,
+        id: producto.id,
+        nombre: producto.nombre,
+        precio: Number(producto.precio) || 0,
+        moneda: producto.moneda === "CUP" ? "CUP" : "USD",
+        imagen: obtenerImagenSafe(producto),
+        variantes,
+        cantidad
+      });
+    }
+
+    guardarCarrito(items);
+    mostrarToastCarrito(`Añadido: ${producto.nombre}`);
+  }
+
+  function cambiarCantidad(clave, delta) {
+    const items = leerCarrito();
+    const idx = items.findIndex((i) => i.clave === clave);
+    if (idx === -1) return;
+
+    items[idx].cantidad += delta;
+    if (items[idx].cantidad <= 0) {
+      items.splice(idx, 1);
+    }
+    guardarCarrito(items);
+  }
+
+  function eliminarItem(clave) {
+    const items = leerCarrito().filter((i) => i.clave !== clave);
+    guardarCarrito(items);
+  }
+
+  function vaciarCarrito() {
+    guardarCarrito([]);
+  }
+
+  function calcularTotales(items) {
+    let subtotalUSD = 0;
+    let subtotalCUP = 0;
+    let totalUnidades = 0;
+
+    for (const item of items) {
+      const cant = Number(item.cantidad) || 0;
+      const precio = Number(item.precio) || 0;
+      totalUnidades += cant;
+      if (item.moneda === "CUP") {
+        subtotalCUP += precio * cant;
+      } else {
+        subtotalUSD += precio * cant;
+      }
+    }
+
+    const zonaNombre = leerZonaEnvio();
+    const zonaObj = ZONAS_ENVIO_CUP.find((z) => z.zona === zonaNombre) || ZONAS_ENVIO_CUP[0];
+    const envioCUP = subtotalCUP > 0 ? zonaObj.tarifa : 0;
+
+    return {
+      totalUnidades,
+      subtotalUSD,
+      subtotalCUP,
+      zonaNombre: zonaObj.zona,
+      envioCUP,
+      totalCUPConEnvio: subtotalCUP + envioCUP
+    };
+  }
+
+  function armarMensajePedido(items, totales) {
+    const lineas = items.map((item, idx) => {
+      const vText = normalizarVariantes(item.variantes);
+      const varSuffix = vText ? ` [${vText}]` : "";
+      const lineTotal = (Number(item.precio) * Number(item.cantidad)).toFixed(2);
+      return `${idx + 1}. ${item.cantidad}x ${item.nombre}${varSuffix} — $${lineTotal} ${item.moneda}`;
+    });
+
+    const resumen = [
+      "Hola D&D Glow 🇨🇺, quiero hacer este pedido:",
+      "",
+      ...lineas,
+      ""
+    ];
+
+    if (totales.subtotalUSD > 0) {
+      resumen.push(`💵 Subtotal USD: $${totales.subtotalUSD.toFixed(2)} USD`);
+    }
+    if (totales.subtotalCUP > 0) {
+      resumen.push(`🇨🇺 Subtotal CUP: $${totales.subtotalCUP.toFixed(2)} CUP`);
+      resumen.push(`🏍️ Mensajería (${totales.zonaNombre}): $${totales.envioCUP} CUP`);
+      resumen.push(`✅ Total CUP (con envío): $${totales.totalCUPConEnvio.toFixed(2)} CUP`);
+    }
+
+    resumen.push("", "¿Me confirman disponibilidad y coordinamos entrega?");
+    return resumen.join("\n");
+  }
+
+  function esc(str) {
+    return typeof escapeAtributoHTML === "function"
+      ? escapeAtributoHTML(str)
+      : String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+  }
+
+  function actualizarContadorUI() {
+    const items = leerCarrito();
+    const total = items.reduce((acc, i) => acc + (Number(i.cantidad) || 0), 0);
+    document.querySelectorAll("[data-carrito-contador]").forEach((el) => {
+      el.textContent = String(total);
+      el.style.display = total > 0 ? "inline-flex" : "none";
+    });
+  }
+
+  function mostrarToastCarrito(texto) {
+    let toast = document.getElementById("dnd-carrito-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "dnd-carrito-toast";
+      toast.className = "dnd-carrito-toast";
+      document.body.appendChild(toast);
+    }
+    toast.textContent = texto;
+    toast.classList.add("visible");
+    clearTimeout(mostrarToastCarrito._timer);
+    mostrarToastCarrito._timer = setTimeout(() => {
+      toast.classList.remove("visible");
+    }, 2000);
+  }
+
+  function asegurarShellCarrito() {
+    if (!document.getElementById("dnd-carrito-btn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "dnd-carrito-btn";
+      btn.className = "dnd-carrito-btn";
+      btn.setAttribute("aria-label", "Abrir carrito de compras");
+      btn.innerHTML = `🛒 <span class="dnd-carrito-badge" data-carrito-contador>0</span>`;
+      btn.addEventListener("click", abrirPanelCarrito);
+      document.body.appendChild(btn);
+    }
+
+    if (!document.getElementById("dnd-carrito-backdrop")) {
+      const backdrop = document.createElement("div");
+      backdrop.id = "dnd-carrito-backdrop";
+      backdrop.className = "dnd-carrito-backdrop";
+      backdrop.addEventListener("click", cerrarPanelCarrito);
+      document.body.appendChild(backdrop);
+    }
+
+    if (!document.getElementById("dnd-carrito-drawer")) {
+      const drawer = document.createElement("aside");
+      drawer.id = "dnd-carrito-drawer";
+      drawer.className = "dnd-carrito-drawer";
+      drawer.setAttribute("aria-label", "Carrito de compras");
+      drawer.innerHTML = `
+        <div class="dnd-carrito-header">
+          <h3>Tu carrito · D&amp;D Glow</h3>
+          <button type="button" id="dnd-carrito-cerrar" class="dnd-carrito-cerrar" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="dnd-carrito-items" class="dnd-carrito-items"></div>
+        <div id="dnd-carrito-footer" class="dnd-carrito-footer"></div>
+      `;
+      document.body.appendChild(drawer);
+      drawer.querySelector("#dnd-carrito-cerrar").addEventListener("click", cerrarPanelCarrito);
+    }
+  }
+
+  function abrirPanelCarrito() {
+    asegurarShellCarrito();
+    renderPanelCarrito();
+    document.getElementById("dnd-carrito-backdrop").classList.add("abierto");
+    document.getElementById("dnd-carrito-drawer").classList.add("abierto");
+  }
+
+  function cerrarPanelCarrito() {
+    document.getElementById("dnd-carrito-backdrop")?.classList.remove("abierto");
+    document.getElementById("dnd-carrito-drawer")?.classList.remove("abierto");
+  }
+
+  function renderPanelCarrito() {
+    const itemsCont = document.getElementById("dnd-carrito-items");
+    const footCont = document.getElementById("dnd-carrito-footer");
+    if (!itemsCont || !footCont) return;
+
+    const items = leerCarrito();
+    if (!items.length) {
+      itemsCont.innerHTML = `<p class="dnd-carrito-vacio">Tu carrito está vacío. Agrega productos desde el catálogo o el detalle.</p>`;
+      footCont.innerHTML = "";
+      return;
+    }
+
+    itemsCont.innerHTML = items.map((item) => {
+      const vText = normalizarVariantes(item.variantes);
+      return `
+        <div class="dnd-carrito-item" data-clave="${esc(item.clave)}">
+          <img src="${esc(item.imagen)}" alt="${esc(item.nombre)}">
+          <div class="dnd-carrito-info">
+            <h4>${esc(item.nombre)}</h4>
+            ${vText ? `<small>${esc(vText)}</small>` : ""}
+            <div class="dnd-carrito-precio">$${Number(item.precio).toFixed(2)} ${esc(item.moneda)}</div>
+            <div class="dnd-carrito-controles">
+              <button type="button" data-accion="menos">−</button>
+              <span>${item.cantidad}</span>
+              <button type="button" data-accion="mas">+</button>
+              <button type="button" class="quitar" data-accion="quitar">Quitar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const totales = calcularTotales(items);
+    const zonaActual = leerZonaEnvio();
+    const opcionesZona = ZONAS_ENVIO_CUP.map(
+      (z) => `<option value="${esc(z.zona)}" ${z.zona === zonaActual ? "selected" : ""}>${esc(z.zona)} (+$${z.tarifa} CUP)</option>`
+    ).join("");
+
+    footCont.innerHTML = `
+      ${totales.subtotalCUP > 0 ? `
+        <label class="dnd-envio-label" for="dnd-select-zona">🏍️ Mensajería (aplica a subtotal CUP):</label>
+        <select id="dnd-select-zona" class="dnd-select-zona">${opcionesZona}</select>
+      ` : ""}
+      <div class="dnd-totales">
+        ${totales.subtotalUSD > 0 ? `<div><span>Subtotal USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>` : ""} ${totales.subtotalCUP > 0 ? ` <div><span>Subtotal CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>
+          <div><span>Envío (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div> <div class="total-destacado"><span>Total CUP</span><strong>$${totales.totalCUPConEnvio.toFixed(2)} CUP</strong></div>
+        ` : ""}
+      </div>
+      <button type="button" id="dnd-enviar-wa" class="dnd-btn-enviar-wa">💬 Enviar pedido por WhatsApp</button>
+      <button type="button" id="dnd-vaciar-carrito" class="dnd-btn-vaciar">Vaciar carrito</button>
+    `;
+
+    footCont.querySelector("#dnd-select-zona")?.addEventListener("change", (e) => {
+      localStorage.setItem(ENVIO_STORAGE_KEY, e.target.value);
+      renderPanelCarrito();
+    });
+
+    footCont.querySelector("#dnd-enviar-wa").addEventListener("click", () => {
+      const msg = armarMensajePedido(items, calcularTotales(items));
+      if (typeof abrirSelectorWhatsApp === "function") {
+        abrirSelectorWhatsApp(msg);
+      } else if (typeof WHATSAPP !== "undefined") {
+        window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      }
+    });
+
+    footCont.querySelector("#dnd-vaciar-carrito").addEventListener("click", vaciarCarrito);
+  }
+
+  function inyectarBotonesEnTarjetas() {
+    if (!Array.isArray(productos) || !productos.length) return;
+    const mapa = new Map(productos.map((p) => [String(p.id), p]));
+
+    document.querySelectorAll(".card-producto").forEach((card) => {
+      if (card.querySelector(".dnd-btn-add-card")) return;
+      const enlace = card.querySelector('a[href*="producto.html?id="]');
+      if (!enlace) return;
+      const url = new URL(enlace.getAttribute("href"), window.location.href);
+      const id = url.searchParams.get("id");
+      const prod = mapa.get(String(id));
+      if (!prod || prod.disponible === false || Number(prod.stock) === 0) return;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dnd-btn-add-card";
+      btn.textContent = "🛒 Añadir al carrito";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        agregarAlCarrito(prod, { cantidad: 1 });
+      });
+
+      const btnWa = card.querySelector(".btn-wa");
+      if (btnWa) {
+        card.insertBefore(btn, btnWa);
+      } else {
+        card.appendChild(btn);
+      }
+    });
+  }
+
+  function inyectarBotonEnDetalle() {
+    const detalle = document.getElementById("detalle");
+    if (!detalle || detalle.querySelector(".dnd-btn-add-detalle")) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    if (!id || !Array.isArray(productos)) return;
+    const prod = productos.find((p) => String(p.id) === String(id));
+    if (!prod || prod.disponible === false || Number(prod.stock) === 0) return;
+
+    const ancla = detalle.querySelector(".btn-wa.grande") || detalle.querySelector(".bloque-mensajeria-producto") || detalle.querySelector(".info");
+    if (!ancla) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dnd-btn-add-detalle";
+    btn.textContent = "🛒 Añadir al carrito";
+    btn.addEventListener("click", () => {
+      const tallaActiva = detalle.querySelector('[data-variante="talla"].activo, .opcion-btn[data-talla].activo')?.textContent?.trim();
+      const colorActiva = detalle.querySelector('[data-variante="color"].activo, .opcion-btn[data-color].activo')?.textContent?.trim();
+      const variantes = (tallaActiva || colorActiva) ? { talla: tallaActiva || "", color: colorActiva || "" } : null;
+      agregarAlCarrito(prod, { cantidad: 1, variantes });
+    });
+
+    if (ancla.classList.contains("btn-wa")) {
+      ancla.parentNode.insertBefore(btn, ancla);
+    } else {
+      ancla.appendChild(btn);
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const itemEl = e.target.closest(".dnd-carrito-item");
+    const accionBtn = e.target.closest("[data-accion]");
+    if (!itemEl || !accionBtn) return;
+    const clave = itemEl.getAttribute("data-clave");
+    const accion = accionBtn.getAttribute("data-accion");
+    if (accion === "mas") cambiarCantidad(clave, 1);
+    if (accion === "menos") cambiarCantidad(clave, -1);
+    if (accion === "quitar") eliminarItem(clave);
+  });
+
+  function refrescarIntegraciones() {
+    inyectarBotonesEnTarjetas();
+    inyectarBotonEnDetalle();
+    actualizarContadorUI();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    asegurarShellCarrito();
+    refrescarIntegraciones();
+    setTimeout(refrescarIntegraciones, 250);
+  });
+
+  document.addEventListener("productosListos", refrescarIntegraciones);
+
+  window.DNDCarrito = {
+    agregar: agregarAlCarrito,
+    abrir: abrirPanelCarrito,
+    cerrar: cerrarPanelCarrito,
+    vaciar: vaciarCarrito,
+    items: leerCarrito
+  };
+})();
