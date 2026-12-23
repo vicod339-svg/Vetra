@@ -228,6 +228,9 @@
       return `${idx + 1}. ${g.cantidadTotal}x ${g.nombre}${detalle} — $${g.subtotal.toFixed(2)} ${g.moneda}`;
     });
 
+    const tieneUSD = totales.subtotalUSD > 0;
+    const tieneCUP = totales.subtotalCUP > 0;
+
     const resumen = [
       "Hola D&D Glow 🇨🇺, quiero hacer este pedido:",
       "",
@@ -235,23 +238,19 @@
       ""
     ];
 
-    if (totales.subtotalUSD > 0) {
-      resumen.push(`💵 Subtotal USD: $${totales.subtotalUSD.toFixed(2)} USD`);
-    }
-    if (totales.subtotalCUP > 0) {
-      resumen.push(`🇨🇺 Subtotal CUP: $${totales.subtotalCUP.toFixed(2)} CUP`);
-    }
-
     if (totales.quiereMensajeria) {
       resumen.push(`🏍️ Mensajería: Sí (${totales.zonaNombre}) — $${totales.envioCUP} CUP`);
-      if (totales.subtotalCUP > 0) {
-        resumen.push(`✅ Total CUP (con envío): $${totales.totalCUPConEnvio.toFixed(2)} CUP`);
+      if (tieneCUP) {
+        resumen.push(`🇨🇺 Subtotal CUP: $${totales.subtotalCUP.toFixed(2)} CUP`);
+        resumen.push(`✅ Total CUP (con mensajería): $${totales.totalCUPConEnvio.toFixed(2)} CUP`);
       }
-      if (totales.subtotalUSD > 0 && totales.subtotalCUP === 0) {
-        resumen.push(`✅ Total: $${totales.subtotalUSD.toFixed(2)} USD + $${totales.envioCUP} CUP de mensajería`);
+      if (tieneUSD) {
+        resumen.push(`💵 Total USD: $${totales.subtotalUSD.toFixed(2)} USD`);
       }
     } else {
       resumen.push("📍 Mensajería: No / Coordinar recogida o entrega");
+      if (tieneUSD) resumen.push(`💵 Total USD: $${totales.subtotalUSD.toFixed(2)} USD`);
+      if (tieneCUP) resumen.push(`🇨🇺 Total CUP: $${totales.subtotalCUP.toFixed(2)} CUP`);
     }
 
     resumen.push("", "¿Me confirman disponibilidad y coordinamos entrega?");
@@ -357,6 +356,36 @@
     document.getElementById("dnd-carrito-drawer")?.classList.remove("abierto");
   }
 
+  function renderTotalesHTML(totales) {
+    const tieneUSD = totales.subtotalUSD > 0;
+    const tieneCUP = totales.subtotalCUP > 0;
+    const filas = [];
+
+    if (totales.quiereMensajeria) {
+      if (tieneCUP) {
+        filas.push(`<div><span>Subtotal CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>`);
+        filas.push(`<div><span>Mensajería (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div>`);
+        filas.push(`<div class="total-destacado"><span>Total CUP (con envío)</span><strong>$${totales.totalCUPConEnvio.toFixed(2)} CUP</strong></div>`);
+        if (tieneUSD) {
+          filas.push(`<div class="total-destacado"><span>Total USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>`);
+        }
+      } else if (tieneUSD) {
+        filas.push(`<div><span>Subtotal USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>`);
+        filas.push(`<div><span>Mensajería (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div>`);
+        filas.push(`<div class="total-destacado"><span>Total USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>`);
+      }
+    } else {
+      if (tieneUSD) {
+        filas.push(`<div class="total-destacado"><span>Total USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>`);
+      }
+      if (tieneCUP) {
+        filas.push(`<div class="total-destacado"><span>Total CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>`);
+      }
+    }
+
+    return filas.join("");
+  }
+
   function renderPanelCarrito() {
     const itemsCont = document.getElementById("dnd-carrito-items");
     const footCont = document.getElementById("dnd-carrito-footer");
@@ -407,12 +436,7 @@
         ` : ""}
       </div>
       <div class="dnd-totales">
-        ${totales.subtotalUSD > 0 ? `<div><span>Subtotal USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>` : ""}
-        ${totales.subtotalCUP > 0 ? `<div><span>Subtotal CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>` : ""}
-        ${totales.quiereMensajeria ? `
-          <div><span>Envío (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div>
-          ${totales.subtotalCUP > 0 ? `<div class="total-destacado"><span>Total CUP</span><strong>$${totales.totalCUPConEnvio.toFixed(2)} CUP</strong></div>` : ""}
-        ` : `<div><span>Envío</span><strong>No solicitado</strong></div>`}
+        ${renderTotalesHTML(totales)}
       </div>
       <button type="button" id="dnd-enviar-wa" class="dnd-btn-enviar-wa">💬 Enviar pedido por WhatsApp</button>
       <button type="button" id="dnd-vaciar-carrito" class="dnd-btn-vaciar">Vaciar carrito</button>
@@ -500,9 +524,15 @@
     btn.setAttribute("data-dnd-prod-id", String(prod.id));
     btn.textContent = "🛒 Añadir al carrito";
     btn.addEventListener("click", () => {
-      const tallaActiva = detalle.querySelector('[data-variante="talla"].activo, .opcion-btn[data-talla].activo')?.textContent?.trim();
-      const colorActiva = detalle.querySelector('[data-variante="color"].activo, .opcion-btn[data-color].activo')?.textContent?.trim();
-      const variantes = (tallaActiva || colorActiva) ? { talla: tallaActiva || "", color: colorActiva || "" } : null;
+      const tallaActiva =
+        detalle.querySelector('.opcion-btn[data-tipo="talla"].activo')?.getAttribute("data-valor") ||
+        detalle.querySelector('[data-variante="talla"].activo, .opcion-btn[data-talla].activo')?.textContent?.trim() ||
+        "";
+      const colorActiva =
+        detalle.querySelector('.opcion-btn[data-tipo="color"].activo')?.getAttribute("data-valor") ||
+        detalle.querySelector('[data-variante="color"].activo, .opcion-btn[data-color].activo')?.textContent?.trim() ||
+        "";
+      const variantes = (tallaActiva || colorActiva) ? { talla: tallaActiva, color: colorActiva } : null;
       agregarAlCarrito(prod, { cantidad: 1, variantes });
     });
 
