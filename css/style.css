@@ -619,3 +619,267 @@ footer { text-align: center; padding: 4rem 1rem; color: var(--color-texto-suave)
   color: var(--color-acento);
   font-weight: 700;
 }
+/* === Carrito de compras D&D Glow === */
+.dnd-btn-add-card {
+  margin: 0 1.2rem 0.6rem;
+  padding: 0.72rem 0.85rem;
+  border: 1.5px solid var(--color-primario);
+  background: var(--color-superficie);
+  color: var(--color-primario);
+  border-radius: var(--radio-btn);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transicion);
+}
+.dnd-btn-add-card:hover {
+  background: var(--color-primario);
+  color: #fff;
+}
+.dnd-btn-add-detalle {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 1.05rem 1.2rem;
+  border: 2px solid var(--color-primario);
+  background: var(--color-primario);
+  color: #fff;
+  border-radius: var(--radio-btn);
+  font-family: inherit;
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transicion);
+}
+.dnd-btn-add-detalle:hover {
+  opacity: 0.92;
+  transform: translateY(-2px);
+}
+.dnd-carrito-btn {
+  position: fixed;
+  bottom: 150px;
+  right: 20px;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-primario);
+  color: #fff;
+  font-size: 1.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--sombra-fuerte);
+  z-index: 998;
+  transition: var(--transicion);
+}
+.dnd-carrito-btn:hover {
+  transform: scale(1.08);
+}
+.dnd-carrito-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-acento);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.dnd-carrito-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 1200;
+}
+.dnd-carrito-backdrop.abierto {
+  opacity: 1;
+  pointer-events: auto;
+}
+.dnd-carrito-drawer {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: min(420px, 100vw);
+  height: 100vh;
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-fuerte);
+  z-index: 1201;
+  display: flex;
+  flex-direction: column;
+  transition: right 0.3s ease;
+}
+.dnd-carrito-drawer.abierto {
+  right: 0;
+}
+.dnd-carrito-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+.dnd-carrito-cerrar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-borde);
+  background: #fafafa;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.dnd-carrito-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.dnd-carrito-vacio {
+  color: var(--color-texto-suave);
+  text-align: center;
+  margin-top: 2rem;
+}
+.dnd-carrito-item {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+.dnd-carrito-item img {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.dnd-carrito-info h4 {
+  font-size: 0.95rem;
+  margin-bottom: 0.2rem;
+}
+.dnd-carrito-info small {
+  display: block;
+  color: var(--color-texto-suave);
+  margin-bottom: 0.25rem;
+}
+.dnd-carrito-precio {
+  font-weight: 700;
+  color: var(--color-acento);
+  font-size: 0.92rem;
+}
+.dnd-carrito-controles {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+.dnd-carrito-controles button {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--color-borde);
+  background: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+.dnd-carrito-controles .quitar {
+  margin-left: auto;
+  padding: 0 0.55rem;
+  color: var(--color-agotado);
+  font-size: 0.8rem;
+}
+.dnd-carrito-footer {
+  padding: 1rem 1.25rem 1.35rem;
+  border-top: 1px solid var(--color-borde);
+  background: #fafafa;
+}
+.dnd-envio-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+.dnd-select-zona {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-borde);
+  margin-bottom: 0.85rem;
+  font-family: inherit;
+}
+.dnd-totales {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  margin-bottom: 0.9rem;
+}
+.dnd-totales > div {
+  display: flex;
+  justify-content: space-between;
+}
+.dnd-totales .total-destacado {
+  font-size: 1.05rem;
+  color: var(--color-primario);
+  padding-top: 0.3rem;
+  border-top: 1px dashed var(--color-borde);
+}
+.dnd-btn-enviar-wa {
+  width: 100%;
+  padding: 0.9rem;
+  border: none;
+  border-radius: var(--radio-btn);
+  background: var(--color-whatsapp);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+}
+.dnd-btn-vaciar {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.65rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-btn);
+  background: #fff;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+}
+.dnd-carrito-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translate(-50%, 16px);
+  background: var(--color-primario);
+  color: #fff;
+  padding: 0.65rem 1.15rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  z-index: 1300;
+}
+.dnd-carrito-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (max-width: 700px) {
+  .dnd-btn-add-card {
+    margin: 0 0.8rem 0.55rem;
+    padding: 0.6rem 0.4rem;
+    font-size: 0.8rem;
+  }
+}
