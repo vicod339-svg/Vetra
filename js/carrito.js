@@ -334,15 +334,23 @@
 
   function inyectarBotonesEnTarjetas() {
     if (!Array.isArray(productos) || !productos.length) return;
-    const mapa = new Map(productos.map((p) => [String(p.id), p]));
+    const mapa = new Map(productos.map((p) => [String(p.id).trim(), p]));
 
-    document.querySelectorAll(".card-producto").forEach((card) => {
+    document.querySelectorAll(".card-producto, [data-producto-id]").forEach((card) => {
       if (card.querySelector(".dnd-btn-add-card")) return;
-      const enlace = card.querySelector('a[href*="producto.html?id="]');
-      if (!enlace) return;
-      const url = new URL(enlace.getAttribute("href"), window.location.href);
-      const id = url.searchParams.get("id");
-      const prod = mapa.get(String(id));
+
+      let id = card.getAttribute("data-producto-id") || card.dataset.id || "";
+      if (!id) {
+        const enlace = card.querySelector('a[href*="id="], a[href*="producto.html"]');
+        if (enlace) {
+          try {
+            const url = new URL(enlace.getAttribute("href"), window.location.href);
+            id = url.searchParams.get("id") || "";
+          } catch (_) {}
+        }
+      }
+
+      const prod = mapa.get(String(id).trim());
       if (!prod || prod.disponible === false || Number(prod.stock) === 0) return;
 
       const btn = document.createElement("button");
@@ -355,8 +363,8 @@
         agregarAlCarrito(prod, { cantidad: 1 });
       });
 
-      const btnWa = card.querySelector(".btn-wa");
-      if (btnWa) {
+      const btnWa = card.querySelector(".btn-wa, [data-wa-mensaje]");
+      if (btnWa && btnWa.parentNode === card) {
         card.insertBefore(btn, btnWa);
       } else {
         card.appendChild(btn);
@@ -371,7 +379,7 @@
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
     if (!id || !Array.isArray(productos)) return;
-    const prod = productos.find((p) => String(p.id) === String(id));
+    const prod = productos.find((p) => String(p.id).trim() === String(id).trim());
     if (!prod || prod.disponible === false || Number(prod.stock) === 0) return;
 
     const ancla = detalle.querySelector(".btn-wa.grande") || detalle.querySelector(".bloque-mensajeria-producto") || detalle.querySelector(".info");
@@ -388,7 +396,7 @@
       agregarAlCarrito(prod, { cantidad: 1, variantes });
     });
 
-    if (ancla.classList.contains("btn-wa")) {
+    if (ancla.classList.contains("btn-wa") && ancla.parentNode) {
       ancla.parentNode.insertBefore(btn, ancla);
     } else {
       ancla.appendChild(btn);
@@ -406,16 +414,25 @@
     if (accion === "quitar") eliminarItem(clave);
   });
 
+  let refrescoProgramado = null;
   function refrescarIntegraciones() {
-    inyectarBotonesEnTarjetas();
-    inyectarBotonEnDetalle();
-    actualizarContadorUI();
+    clearTimeout(refrescoProgramado);
+    refrescoProgramado = setTimeout(() => {
+      inyectarBotonesEnTarjetas();
+      inyectarBotonEnDetalle();
+      actualizarContadorUI();
+    }, 50);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     asegurarShellCarrito();
     refrescarIntegraciones();
     setTimeout(refrescarIntegraciones, 250);
+
+    document.querySelectorAll("#catalogo, #destacados").forEach((grid) => {
+      const obs = new MutationObserver(() => refrescarIntegraciones());
+      obs.observe(grid, { childList: true, subtree: true });
+    });
   });
 
   document.addEventListener("productosListos", refrescarIntegraciones);
