@@ -1,9 +1,10 @@
 const WHATSAPP_NUMEROS = [
   { label: "WhatsApp 1", numero: "5358568507", visible: "+53 5856 8507" },
-  { label: "WhatsApp 2", numero: "5351979049", visible: "+53 5197 9049" }
+  { label: "WhatsApp 2", numero: "5351979049", visible: "+53 5197 9049" },
+  { label: "WhatsApp 3", numero: "53XXXXXXXX", visible: "+53 5197 8894" }
 ];
 const WHATSAPP = WHATSAPP_NUMEROS[0].numero;
-const STORAGE_KEY_CATALOGO = "vetraCatalogoLocal";
+const STORAGE_KEY_CATALOGO = "dndGlowCatalogoLocal";
 
 let categorias = [
   { id: "ropa", nombre: "Ropa", icono: "👕" },
@@ -96,9 +97,9 @@ function abrirSelectorWhatsApp(mensaje = "Hola, quiero más información") {
   modal.innerHTML = `
     <div style="background:#fff;color:#111;max-width:360px;width:100%;border-radius:14px;padding:1.25rem;box-shadow:0 12px 30px rgba(0,0,0,.25);">
       <div style="display:flex;align-items:center;gap:.65rem;margin-bottom:.65rem;">
-        <img src="00Portada.jpg" alt="Glow & Style" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid rgba(212,175,55,.45);">
+        <img src="00Portada.jpg" alt="D&amp;D Glow" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid rgba(212,175,55,.45);">
         <div>
-          <h3 style="margin:0;font-size:1.05rem;">Glow & Style</h3>
+          <h3 style="margin:0;font-size:1.05rem;">D&amp;D Glow</h3>
           <p style="margin:0;font-size:.82rem;color:#555;">Elige por cuál WhatsApp consultar:</p>
         </div>
       </div>
