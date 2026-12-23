@@ -1,6 +1,7 @@
 (() => {
   const CARRITO_STORAGE_KEY = "dndGlowCarritoV1";
   const ENVIO_STORAGE_KEY = "dndGlowEnvioZonaV1";
+  const ENVIO_ACTIVO_KEY = "dndGlowEnvioActivoV1";
 
   // Tarifas definitivas de mensajería en CUP para D&D Glow
   const ZONAS_ENVIO_CUP = [
@@ -38,6 +39,7 @@
   function guardarCarrito(items) {
     localStorage.setItem(CARRITO_STORAGE_KEY, JSON.stringify(items));
     actualizarContadorUI();
+    actualizarContadoresPorProducto();
     renderPanelCarrito();
   }
 
@@ -47,6 +49,28 @@
       return guardada;
     }
     return ZONAS_ENVIO_CUP[0].zona;
+  }
+
+  function leerQuiereMensajeria() {
+    const raw = localStorage.getItem(ENVIO_ACTIVO_KEY);
+    if (raw === "1") return true;
+    if (raw === "0") return false;
+    return false; // Por defecto pregunta/no asume mensajería
+  }
+
+  function guardarQuiereMensajeria(activa) {
+    localStorage.setItem(ENVIO_ACTIVO_KEY, activa ? "1" : "0");
+  }
+
+  function obtenerCantidadProductoEnCarrito(productoId) {
+    const target = String(productoId ?? "").trim();
+    if (!target) return 0;
+    return leerCarrito().reduce((sum, item) => {
+      if (String(item.id ?? "").trim() === target) {
+        return sum + (Number(item.cantidad) || 0);
+      }
+      return sum;
+    }, 0);
   }
 
   function normalizarVariantes(variantes) {
@@ -93,7 +117,8 @@
     }
 
     guardarCarrito(items);
-    mostrarToastCarrito(`Añadido: ${producto.nombre}`);
+    const totalProd = obtenerCantidadProductoEnCarrito(producto.id);
+    mostrarToastCarrito(`Añadido: ${producto.nombre} (${totalProd} en carrito)`);
   }
 
   function cambiarCantidad(clave, delta) {
@@ -133,14 +158,16 @@
       }
     }
 
+    const quiereMensajeria = items.length > 0 && leerQuiereMensajeria();
     const zonaNombre = leerZonaEnvio();
     const zonaObj = ZONAS_ENVIO_CUP.find((z) => z.zona === zonaNombre) || ZONAS_ENVIO_CUP[0];
-    const envioCUP = subtotalCUP > 0 ? zonaObj.tarifa : 0;
+    const envioCUP = quiereMensajeria ? zonaObj.tarifa : 0;
 
     return {
       totalUnidades,
       subtotalUSD,
       subtotalCUP,
+      quiereMensajeria,
       zonaNombre: zonaObj.zona,
       envioCUP,
       totalCUPConEnvio: subtotalCUP + envioCUP
@@ -167,8 +194,18 @@
     }
     if (totales.subtotalCUP > 0) {
       resumen.push(`🇨🇺 Subtotal CUP: $${totales.subtotalCUP.toFixed(2)} CUP`);
-      resumen.push(`🏍️ Mensajería (${totales.zonaNombre}): $${totales.envioCUP} CUP`);
-      resumen.push(`✅ Total CUP (con envío): $${totales.totalCUPConEnvio.toFixed(2)} CUP`);
+    }
+
+    if (totales.quiereMensajeria) {
+      resumen.push(`🏍️ Mensajería: Sí (${totales.zonaNombre}) — $${totales.envioCUP} CUP`);
+      if (totales.subtotalCUP > 0) {
+        resumen.push(`✅ Total CUP (con envío): $${totales.totalCUPConEnvio.toFixed(2)} CUP`);
+      }
+      if (totales.subtotalUSD > 0 && totales.subtotalCUP === 0) {
+        resumen.push(`✅ Total: $${totales.subtotalUSD.toFixed(2)} USD + $${totales.envioCUP} CUP de mensajería`);
+      }
+    } else {
+      resumen.push("📍 Mensajería: No / Coordinar recogida o entrega");
     }
 
     resumen.push("", "¿Me confirman disponibilidad y coordinamos entrega?");
@@ -191,6 +228,20 @@
     document.querySelectorAll("[data-carrito-contador]").forEach((el) => {
       el.textContent = String(total);
       el.style.display = total > 0 ? "inline-flex" : "none";
+    });
+  }
+
+  function actualizarContadoresPorProducto() {
+    document.querySelectorAll("[data-dnd-prod-id]").forEach((btn) => {
+      const id = btn.getAttribute("data-dnd-prod-id");
+      const cant = obtenerCantidadProductoEnCarrito(id);
+      if (cant > 0) {
+        btn.innerHTML = `🛒 Añadir al carrito <span class="dnd-prod-badge" style="margin-left:.35rem;padding:.1rem .45rem;border-radius:999px;background:rgba(0,0,0,.22);font-weight:700;">${cant}</span>`;
+        btn.classList.add("en-carrito");
+      } else {
+        btn.textContent = "🛒 Añadir al carrito";
+        btn.classList.remove("en-carrito");
+      }
     });
   }
 
@@ -299,21 +350,32 @@
     ).join("");
 
     footCont.innerHTML = `
-      ${totales.subtotalCUP > 0 ? `
-        <label class="dnd-envio-label" for="dnd-select-zona">🏍️ Mensajería (aplica a subtotal CUP):</label>
-        <select id="dnd-select-zona" class="dnd-select-zona">${opcionesZona}</select>
-      ` : ""}
+      <div class="dnd-envio-box" style="margin-bottom:.75rem;">
+        <label class="dnd-envio-label" style="display:flex;align-items:center;gap:.45rem;cursor:pointer;">
+          <input type="checkbox" id="dnd-check-mensajeria" ${totales.quiereMensajeria ? "checked" : ""}>
+          <span>🏍️ Solicitar mensajería (aplica a cualquier pedido)</span>
+        </label>
+        ${totales.quiereMensajeria ? `
+          <label class="dnd-envio-label" for="dnd-select-zona" style="display:block;margin-top:.45rem;">Destino de entrega (tarifa en CUP):</label>
+          <select id="dnd-select-zona" class="dnd-select-zona">${opcionesZona}</select>
+        ` : ""}
+      </div>
       <div class="dnd-totales">
         ${totales.subtotalUSD > 0 ? `<div><span>Subtotal USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>` : ""}
-        ${totales.subtotalCUP > 0 ? `
-          <div><span>Subtotal CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>
+        ${totales.subtotalCUP > 0 ? `<div><span>Subtotal CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>` : ""}
+        ${totales.quiereMensajeria ? `
           <div><span>Envío (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div>
-          <div class="total-destacado"><span>Total CUP</span><strong>$${totales.totalCUPConEnvio.toFixed(2)} CUP</strong></div>
-        ` : ""}
+          ${totales.subtotalCUP > 0 ? `<div class="total-destacado"><span>Total CUP</span><strong>$${totales.totalCUPConEnvio.toFixed(2)} CUP</strong></div>` : ""}
+        ` : `<div><span>Envío</span><strong>No solicitado</strong></div>`}
       </div>
       <button type="button" id="dnd-enviar-wa" class="dnd-btn-enviar-wa">💬 Enviar pedido por WhatsApp</button>
       <button type="button" id="dnd-vaciar-carrito" class="dnd-btn-vaciar">Vaciar carrito</button>
     `;
+
+    footCont.querySelector("#dnd-check-mensajeria")?.addEventListener("change", (e) => {
+      guardarQuiereMensajeria(e.target.checked);
+      renderPanelCarrito();
+    });
 
     footCont.querySelector("#dnd-select-zona")?.addEventListener("change", (e) => {
       localStorage.setItem(ENVIO_STORAGE_KEY, e.target.value);
@@ -356,6 +418,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "dnd-btn-add-card";
+      btn.setAttribute("data-dnd-prod-id", String(prod.id));
       btn.textContent = "🛒 Añadir al carrito";
       btn.addEventListener("click", (e) => {
         e.preventDefault();
@@ -388,6 +451,7 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "dnd-btn-add-detalle";
+    btn.setAttribute("data-dnd-prod-id", String(prod.id));
     btn.textContent = "🛒 Añadir al carrito";
     btn.addEventListener("click", () => {
       const tallaActiva = detalle.querySelector('[data-variante="talla"].activo, .opcion-btn[data-talla].activo')?.textContent?.trim();
@@ -420,12 +484,14 @@
     refrescoProgramado = setTimeout(() => {
       inyectarBotonesEnTarjetas();
       inyectarBotonEnDetalle();
+      actualizarContadoresPorProducto();
       actualizarContadorUI();
     }, 50);
   }
 
   function sincronizarDesdeStorage() {
     actualizarContadorUI();
+    actualizarContadoresPorProducto();
     const drawerAbierto = document.getElementById("dnd-carrito-drawer")?.classList.contains("abierto");
     if (drawerAbierto) {
       renderPanelCarrito();
@@ -447,7 +513,11 @@
   });
 
   window.addEventListener("storage", (event) => {
-    if (event.key === CARRITO_STORAGE_KEY || event.key === ENVIO_STORAGE_KEY) {
+    if (
+      event.key === CARRITO_STORAGE_KEY ||
+      event.key === ENVIO_STORAGE_KEY ||
+      event.key === ENVIO_ACTIVO_KEY
+    ) {
       sincronizarDesdeStorage();
     }
   });
