@@ -209,52 +209,64 @@
 
   function armarMensajePedido(items, totales) {
     const grupos = agruparItemsParaMensaje(items);
+    const sep = "━━━━━━━━━━━━━━";
 
     const lineas = grupos.map((g, idx) => {
       const entradas = Array.from(g.variantesMap.entries());
       const soloSinEspecificar = entradas.length === 1 && entradas[0][0] === "__SIN_ESPECIFICAR__";
       const soloUnaVariante = entradas.length === 1 && entradas[0][0] !== "__SIN_ESPECIFICAR__";
 
-      let detalle = "";
+      let variantesTexto = "";
       if (soloUnaVariante) {
-        detalle = ` [${entradas[0][0]}]`;
+        variantesTexto = `\n   └ ${entradas[0][0]}`;
       } else if (!soloSinEspecificar) {
         const partes = entradas.map(([vKey, cant]) =>
           vKey === "__SIN_ESPECIFICAR__" ? `${cant}x sin especificar` : `${cant}x ${vKey}`
         );
-        detalle = ` (${partes.join(", ")})`;
+        variantesTexto = `\n   └ ${partes.join(" · ")}`;
       }
 
-      return `${idx + 1}. ${g.cantidadTotal}x ${g.nombre}${detalle} — $${g.subtotal.toFixed(2)} ${g.moneda}`;
+      return `${idx + 1}. *${g.cantidadTotal}x ${g.nombre}* — $${g.subtotal.toFixed(2)} ${g.moneda}${variantesTexto}`;
     });
 
     const tieneUSD = totales.subtotalUSD > 0;
     const tieneCUP = totales.subtotalCUP > 0;
 
-    const resumen = [
-      "Hola D&D Glow 🇨🇺, quiero hacer este pedido:",
-      "",
+    const mensaje = [
+      "✨ *D&D Glow* 🇨🇺 — Nuevo pedido",
+      sep,
+      `📦 *Total de piezas:* ${totales.totalUnidades}`,
+      "🛍️ *Productos:*",
       ...lineas,
-      ""
+      "",
+      sep
     ];
 
     if (totales.quiereMensajeria) {
-      resumen.push(`🏍️ Mensajería: Sí (${totales.zonaNombre}) — $${totales.envioCUP} CUP`);
+      mensaje.push(`🏍️ *Mensajería:* Sí (${totales.zonaNombre}) — $${totales.envioCUP} CUP`);
+      mensaje.push("");
+      mensaje.push("💳 *Resumen de totales:*");
       if (tieneCUP) {
-        resumen.push(`🇨🇺 Subtotal CUP: $${totales.subtotalCUP.toFixed(2)} CUP`);
-        resumen.push(`✅ Total CUP (con mensajería): $${totales.totalCUPConEnvio.toFixed(2)} CUP`);
+        mensaje.push(`• Subtotal CUP: $${totales.subtotalCUP.toFixed(2)} CUP`);
+        mensaje.push(`• *Total CUP (con envío): $${totales.totalCUPConEnvio.toFixed(2)} CUP*`);
       }
       if (tieneUSD) {
-        resumen.push(`💵 Total USD: $${totales.subtotalUSD.toFixed(2)} USD`);
+        mensaje.push(`• *Total USD: $${totales.subtotalUSD.toFixed(2)} USD*`);
       }
     } else {
-      resumen.push("📍 Mensajería: No / Coordinar recogida o entrega");
-      if (tieneUSD) resumen.push(`💵 Total USD: $${totales.subtotalUSD.toFixed(2)} USD`);
-      if (tieneCUP) resumen.push(`🇨🇺 Total CUP: $${totales.subtotalCUP.toFixed(2)} CUP`);
+      mensaje.push("📍 *Entrega:* Coordinar recogida / sin mensajería");
+      mensaje.push("");
+      mensaje.push("💳 *Resumen de totales:*");
+      if (tieneUSD) mensaje.push(`• *Total USD: $${totales.subtotalUSD.toFixed(2)} USD*`);
+      if (tieneCUP) mensaje.push(`• *Total CUP: $${totales.subtotalCUP.toFixed(2)} CUP*`);
     }
 
-    resumen.push("", "¿Me confirman disponibilidad y coordinamos entrega?");
-    return resumen.join("\n");
+    mensaje.push(
+      sep,
+      "¿Me confirman disponibilidad y coordinamos el pago/entrega? Gracias."
+    );
+
+    return mensaje.join("\n");
   }
 
   function esc(str) {
