@@ -30,6 +30,54 @@ document.addEventListener("productosListos", () => {
   let colorSeleccionado = "";
   let mensajeriaSeleccionada = null;
 
+  function escaparTexto(texto) {
+    if (typeof escapeAtributoHTML === "function") {
+      return escapeAtributoHTML(String(texto));
+    }
+    return String(texto)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatearDescripcionHTML(texto) {
+    if (!texto) return "";
+    const escapado = escaparTexto(texto);
+
+    const conSaltos = escapado
+      .replace(/\\n/g, "\n")
+      .replace(/\r\n/g, "\n")
+      .replace(/:\s*-/g, ":\n- ")
+      .replace(/\s+-(?=[A-Za-zÁÉÍÓÚáéíóúÑñ])/g, "\n- ");
+
+    const lineas = conSaltos
+      .split("\n")
+      .map(l => l.trim())
+      .filter(Boolean);
+
+    const tieneVinetas = lineas.some(l => /^[-•*]\s*/.test(l));
+    if (tieneVinetas) {
+      const items = [];
+      let cabecera = "";
+      for (const l of lineas) {
+        if (/^[-•*]\s*/.test(l)) {
+          items.push(`<li>${l.replace(/^[-•*]\s*/, "")}</li>`);
+        } else if (items.length === 0) {
+          cabecera += (cabecera ? "<br>" : "") + l;
+        } else {
+          items[items.length - 1] = items[items.length - 1].replace(
+            /<\/li>$/,
+            `<br>${l}</li>`
+          );
+        }
+      }
+      return `${cabecera ? `<p class="desc-cabecera">${cabecera}</p>` : ""}<ul class="lista-descripcion">${items.join("")}</ul>`;
+    }
+
+    return `<p class="descripcion-producto">${conSaltos.replace(/\n/g, "<br>")}</p>`;
+  }
+
   function formatearCUP(num) {
     return "$" + num.toLocaleString("en-US") + " CUP";
   }
@@ -138,21 +186,21 @@ document.addEventListener("productosListos", () => {
       `;
     }
 
-    const msgInicial = escapeAtributoHTML(textoWhatsAppProducto(p));
+    const msgInicial = escaparTexto(textoWhatsAppProducto(p));
 
     cont.innerHTML = `
       <div class="galeria-contenedor">
         <img src="${imgs[0] || "00Portada.jpg"}" id="img-principal" class="img-principal" alt="${p.nombre}">
         ${htmlMiniaturas}
       </div>
-      
+
       <div class="info">
         <div class="titulo-con-favorito">
           <h2>${p.nombre}</h2>
         </div>
         <p class="precio">${formatearPrecio(p)}</p>
         <p class="estado ${claseStock(p)}">${textoStock(p)}</p>
-        <p>${p.descripcion}</p>
+        <div class="descripcion-producto">${formatearDescripcionHTML(p.descripcion)}</div>
         ${htmlVariantes}
         ${htmlMensajeria}
         ${p.disponible && p.stock > 0
