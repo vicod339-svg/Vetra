@@ -1,7 +1,7 @@
 const WHATSAPP_NUMEROS = [
   { label: "WhatsApp 1", numero: "5358568507", visible: "+53 5856 8507" },
   { label: "WhatsApp 2", numero: "5351979049", visible: "+53 5197 9049" },
-  { label: "WhatsApp 3", numero: "53XXXXXXXX", visible: "+53 5197 8894" }
+  { label: "WhatsApp 3", numero: "5351978894", visible: "+53 5197 8894" }
 ];
 const WHATSAPP = WHATSAPP_NUMEROS[0].numero;
 const STORAGE_KEY_CATALOGO = "dndGlowCatalogoLocal";
