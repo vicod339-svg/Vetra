@@ -424,6 +424,34 @@
     }, 50);
   }
 
+  function sincronizarDesdeStorage() {
+    actualizarContadorUI();
+    const drawerAbierto = document.getElementById("dnd-carrito-drawer")?.classList.contains("abierto");
+    if (drawerAbierto) {
+      renderPanelCarrito();
+    }
+    refrescarIntegraciones();
+  }
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      asegurarShellCarrito();
+    }
+    sincronizarDesdeStorage();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      sincronizarDesdeStorage();
+    }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === CARRITO_STORAGE_KEY || event.key === ENVIO_STORAGE_KEY) {
+      sincronizarDesdeStorage();
+    }
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
     asegurarShellCarrito();
     refrescarIntegraciones();
