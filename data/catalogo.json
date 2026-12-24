@@ -211,7 +211,7 @@
       "precio": 17,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 90,
       "badge": "",
       "disponible": true,
       "imgs": [
@@ -226,6 +226,18 @@
         "colores": [
           "Negro",
           "Amarillo"
+        ],
+        "combinaciones": [
+          {
+            "talla": "M",
+            "color": "Negro",
+            "stock": 45
+          },
+          {
+            "talla": "L",
+            "color": "Amarillo",
+            "stock": 45
+          }
         ]
       }
     },
