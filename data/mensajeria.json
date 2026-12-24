@@ -1,0 +1,11 @@
+{
+  "mensajeria": [
+    {
+      "id": "centro",
+      "lugar": "Centro / Recogida",
+      "precio": 0,
+      "moneda": "USD",
+      "activo": true
+    }
+  ]
+}
