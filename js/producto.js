@@ -28,6 +28,7 @@ document.addEventListener("productosListos", () => {
 
   let tallaSeleccionada = "";
   let colorSeleccionado = "";
+  let combinacionSeleccionada = null;
   let mensajeriaSeleccionada = null;
 
   function escaparTexto(texto) {
@@ -132,8 +133,38 @@ document.addEventListener("productosListos", () => {
   if (!esValido) {
     cont.innerHTML = "<p style='padding:3rem;text-align:center;font-size:1.2rem;'>Producto no encontrado o ya no está disponible.</p>";
   } else {
+    const combinaciones = Array.isArray(p.variantes?.combinaciones)
+      ? p.variantes.combinaciones
+      : [];
+
     let htmlVariantes = "";
-    if (p.variantes) {
+    if (combinaciones.length > 0) {
+      htmlVariantes += `
+        <div class="grupo-variante">
+          <p class="etiqueta-variante">Combinaciones disponibles:</p>
+          <div class="opciones-variante" style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+            ${combinaciones.map((c, idx) => {
+              const stockCombo = Math.max(0, Number(c.stock) || 0);
+              const etiqueta = [c.talla, c.color].filter(Boolean).join(" · ") || "Estándar";
+              const estadoCombo = stockCombo > 0 ? `${stockCombo} disp.` : "Agotado";
+              return `
+                <button
+                  type="button"
+                  class="opcion-btn opcion-combo"
+                  data-combo-index="${idx}"
+                  data-talla="${escaparTexto(c.talla || "")}"
+                  data-color="${escaparTexto(c.color || "")}"
+                  data-stock="${stockCombo}"
+                  ${stockCombo <= 0 ? "disabled" : ""}
+                >
+                  ${escaparTexto(etiqueta)} (${escaparTexto(estadoCombo)})
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    } else if (p.variantes) {
       if (p.variantes.tallas) {
         htmlVariantes += `
           <div class="grupo-variante">
@@ -199,7 +230,7 @@ document.addEventListener("productosListos", () => {
           <h2>${escaparTexto(p.nombre)}</h2>
         </div>
         <p class="precio">${formatearPrecio(p)}</p>
-        <p class="estado ${claseStock(p)}">${textoStock(p)}</p>
+        <p id="estado-stock-producto" class="estado ${claseStock(p)}">${textoStock(p)}</p>
         <div class="descripcion-producto">${formatearDescripcionHTML(p.descripcion)}</div>
         ${htmlVariantes}
         ${htmlMensajeria}
@@ -222,7 +253,9 @@ document.addEventListener("productosListos", () => {
       });
     });
 
-    const botonesOpcion = document.querySelectorAll(".opcion-btn");
+    const botonesCombo = document.querySelectorAll(".opcion-combo");
+    const botonesOpcion = document.querySelectorAll(".opcion-btn:not(.opcion-combo)");
+    const estadoStockEl = document.getElementById("estado-stock-producto");
     const selectMensajeria = document.getElementById("select-mensajeria-producto");
     const resumenMensajeria = document.getElementById("resumen-mensajeria-producto");
     const btnWa = document.getElementById("btn-wa-dinamico");
@@ -230,6 +263,14 @@ document.addEventListener("productosListos", () => {
 
     function actualizarWhatsAppYResumen() {
       const infoPrecio = obtenerInfoPrecioProducto(p);
+
+      if (estadoStockEl && combinacionSeleccionada) {
+        const stockCombo = Math.max(0, Number(combinacionSeleccionada.stock) || 0);
+        const descCombo = [combinacionSeleccionada.talla, combinacionSeleccionada.color].filter(Boolean).join(" · ");
+        estadoStockEl.textContent = stockCombo > 0
+          ? `✅ Disponible (${stockCombo} en ${descCombo})`
+          : `Agotado (${descCombo})`;
+      }
 
       if (resumenMensajeria) {
         if (mensajeriaSeleccionada) {
@@ -251,6 +292,28 @@ document.addEventListener("productosListos", () => {
         btnWa.href = linkWhatsApp(p, textoExtra ? " " + textoExtra : "");
         btnWa.setAttribute("data-wa-mensaje", msgActualizado);
       }
+    }
+
+    botonesCombo.forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const idx = Number(e.currentTarget.getAttribute("data-combo-index"));
+        const combo = combinaciones[idx];
+        if (!combo || (Number(combo.stock) || 0) <= 0) return;
+
+        botonesCombo.forEach(b => b.classList.remove("activo"));
+        e.currentTarget.classList.add("activo");
+
+        combinacionSeleccionada = combo;
+        tallaSeleccionada = combo.talla || "";
+        colorSeleccionado = combo.color || "";
+
+        actualizarWhatsAppYResumen();
+      });
+    });
+
+    if (botonesCombo.length > 0) {
+      const primerDisponible = Array.from(botonesCombo).find(b => !b.disabled);
+      if (primerDisponible) primerDisponible.click();
     }
 
     botonesOpcion.forEach(btn => {
@@ -279,7 +342,11 @@ document.addEventListener("productosListos", () => {
     if (btnAddCarrito) {
       btnAddCarrito.addEventListener("click", () => {
         const variantes = (tallaSeleccionada || colorSeleccionado)
-          ? { talla: tallaSeleccionada, color: colorSeleccionado }
+          ? {
+              talla: tallaSeleccionada,
+              color: colorSeleccionado,
+              ...(combinacionSeleccionada ? { stockCombinacion: Number(combinacionSeleccionada.stock) || 0 } : {})
+            }
           : null;
 
         if (window.DNDCarrito && typeof window.DNDCarrito.agregar === "function") {
