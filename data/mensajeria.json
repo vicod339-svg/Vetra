@@ -1,11 +1,23 @@
 {
   "mensajeria": [
-    {
-      "id": "centro",
-      "lugar": "Centro / Recogida",
-      "precio": 0,
-      "moneda": "USD",
-      "activo": true
-    }
+    { "id": "la-lisa", "lugar": "La Lisa", "precio": 2000, "moneda": "CUP", "activo": true },
+    { "id": "marianao", "lugar": "Marianao", "precio": 2500, "moneda": "CUP", "activo": true },
+    { "id": "bauta", "lugar": "Bauta", "precio": 2500, "moneda": "CUP", "activo": true },
+    { "id": "playa", "lugar": "Playa", "precio": 3000, "moneda": "CUP", "activo": true },
+    { "id": "cerro", "lugar": "Cerro", "precio": 3000, "moneda": "CUP", "activo": true },
+    { "id": "san-miguel", "lugar": "San Miguel", "precio": 3000, "moneda": "CUP", "activo": true },
+    { "id": "santa-fe", "lugar": "Santa Fe", "precio": 3000, "moneda": "CUP", "activo": true },
+    { "id": "caimito", "lugar": "Caimito", "precio": 3000, "moneda": "CUP", "activo": true },
+    { "id": "vedado", "lugar": "Vedado", "precio": 3500, "moneda": "CUP", "activo": true },
+    { "id": "nuevo-vedado", "lugar": "Nuevo Vedado", "precio": 3500, "moneda": "CUP", "activo": true },
+    { "id": "centro-habana", "lugar": "Centro Habana", "precio": 3500, "moneda": "CUP", "activo": true },
+    { "id": "habana-vieja", "lugar": "Habana Vieja", "precio": 3500, "moneda": "CUP", "activo": true },
+    { "id": "boyeros", "lugar": "Boyeros", "precio": 3500, "moneda": "CUP", "activo": true },
+    { "id": "arroyo-naranjo", "lugar": "Arroyo Naranjo", "precio": 3500, "moneda": "CUP", "activo": true },
+    { "id": "10-de-octubre", "lugar": "10 de Octubre", "precio": 3500, "moneda": "CUP", "activo": true },
+    { "id": "regla", "lugar": "Regla", "precio": 4000, "moneda": "CUP", "activo": true },
+    { "id": "guanabacoa", "lugar": "Guanabacoa", "precio": 4000, "moneda": "CUP", "activo": true },
+    { "id": "cotorro", "lugar": "Cotorro", "precio": 4000, "moneda": "CUP", "activo": true },
+    { "id": "alamar", "lugar": "Alamar", "precio": 4500, "moneda": "CUP", "activo": true }
   ]
 }
