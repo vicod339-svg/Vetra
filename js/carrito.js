@@ -2,37 +2,32 @@
   const CARRITO_STORAGE_KEY = "dndGlowCarritoV1";
   const ENVIO_STORAGE_KEY = "dndGlowEnvioZonaV1";
   const ENVIO_ACTIVO_KEY = "dndGlowEnvioActivoV1";
+  const MENSAJERIA_CACHE_KEY = "dndGlowMensajeriaCacheV1";
   const MENSAJERIA_JSON_URL = "data/mensajeria.json";
 
-  // Respaldo de tarifas de mensajería en CUP para D&D Glow
-  const ZONAS_ENVIO_FALLBACK = [
-    { id: "la-lisa", lugar: "La Lisa", precio: 2000, moneda: "CUP", activo: true },
-    { id: "marianao", lugar: "Marianao", precio: 2500, moneda: "CUP", activo: true },
-    { id: "bauta", lugar: "Bauta", precio: 2500, moneda: "CUP", activo: true },
-    { id: "playa", lugar: "Playa", precio: 3000, moneda: "CUP", activo: true },
-    { id: "cerro", lugar: "Cerro", precio: 3000, moneda: "CUP", activo: true },
-    { id: "san-miguel", lugar: "San Miguel", precio: 3000, moneda: "CUP", activo: true },
-    { id: "santa-fe", lugar: "Santa Fe", precio: 3000, moneda: "CUP", activo: true },
-    { id: "caimito", lugar: "Caimito", precio: 3000, moneda: "CUP", activo: true },
-    { id: "vedado", lugar: "Vedado", precio: 3500, moneda: "CUP", activo: true },
-    { id: "nuevo-vedado", lugar: "Nuevo Vedado", precio: 3500, moneda: "CUP", activo: true },
-    { id: "centro-habana", lugar: "Centro Habana", precio: 3500, moneda: "CUP", activo: true },
-    { id: "habana-vieja", lugar: "Habana Vieja", precio: 3500, moneda: "CUP", activo: true },
-    { id: "boyeros", lugar: "Boyeros", precio: 3500, moneda: "CUP", activo: true },
-    { id: "arroyo-naranjo", lugar: "Arroyo Naranjo", precio: 3500, moneda: "CUP", activo: true },
-    { id: "10-de-octubre", lugar: "10 de Octubre", precio: 3500, moneda: "CUP", activo: true },
-    { id: "regla", lugar: "Regla", precio: 4000, moneda: "CUP", activo: true },
-    { id: "guanabacoa", lugar: "Guanabacoa", precio: 4000, moneda: "CUP", activo: true },
-    { id: "cotorro", lugar: "Cotorro", precio: 4000, moneda: "CUP", activo: true },
-    { id: "alamar", lugar: "Alamar", precio: 4500, moneda: "CUP", activo: true }
-  ];
-
-  let zonasEnvio = [...ZONAS_ENVIO_FALLBACK];
+  let zonasEnvio = leerCacheMensajeria();
   let cargandoMensajeria = false;
+
+  function leerCacheMensajeria() {
+    try {
+      const raw = localStorage.getItem(MENSAJERIA_CACHE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return normalizarZonas(parsed);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function guardarCacheMensajeria(zonas) {
+    try {
+      localStorage.setItem(MENSAJERIA_CACHE_KEY, JSON.stringify({ mensajeria: zonas }));
+    } catch (_) {}
+  }
 
   function normalizarZonas(raw) {
     const lista = Array.isArray(raw?.mensajeria) ? raw.mensajeria : (Array.isArray(raw) ? raw : []);
-    const limpias = lista
+    return lista
       .filter((z) => z && z.activo !== false && String(z.lugar || z.zona || "").trim())
       .map((z, i) => ({
         id: String(z.id || i),
@@ -41,7 +36,6 @@
         moneda: z.moneda === "USD" ? "USD" : "CUP",
         activo: true
       }));
-    return limpias.length ? limpias : [...ZONAS_ENVIO_FALLBACK];
   }
 
   async function cargarMensajeriaRemota(forzarRender = false) {
@@ -51,12 +45,14 @@
       const resp = await fetch(MENSAJERIA_JSON_URL, { cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
-      zonasEnvio = normalizarZonas(data);
+      const zonas = normalizarZonas(data);
+      zonasEnvio = zonas;
+      guardarCacheMensajeria(zonas);
       if (forzarRender) {
         renderPanelCarrito();
       }
     } catch (_) {
-      // Mantiene el respaldo local
+      // Sin red: conserva lo que ya esté en zonasEnvio (caché local o [])
     } finally {
       cargandoMensajeria = false;
     }
@@ -80,6 +76,7 @@
   }
 
   function leerZonaEnvio() {
+    if (!zonasEnvio.length) return "";
     const guardada = localStorage.getItem(ENVIO_STORAGE_KEY);
     if (guardada && zonasEnvio.some((z) => z.lugar === guardada)) {
       return guardada;
@@ -196,11 +193,11 @@
       }
     }
 
-    const quiereMensajeria = items.length > 0 && leerQuiereMensajeria();
+    const quiereMensajeria = items.length > 0 && leerQuiereMensajeria() && zonasEnvio.length > 0;
     const zonaNombre = leerZonaEnvio();
-    const zonaObj = zonasEnvio.find((z) => z.lugar === zonaNombre) || zonasEnvio[0];
-    const envioMoneda = zonaObj.moneda === "USD" ? "USD" : "CUP";
-    const envioMonto = quiereMensajeria ? zonaObj.precio : 0;
+    const zonaObj = zonasEnvio.find((z) => z.lugar === zonaNombre) || zonasEnvio[0] || null;
+    const envioMoneda = zonaObj?.moneda === "USD" ? "USD" : "CUP";
+    const envioMonto = quiereMensajeria && zonaObj ? zonaObj.precio : 0;
     const envioCUP = envioMoneda === "CUP" ? envioMonto : 0;
     const envioUSD = envioMoneda === "USD" ? envioMonto : 0;
 
@@ -209,7 +206,7 @@
       subtotalUSD,
       subtotalCUP,
       quiereMensajeria,
-      zonaNombre: zonaObj.lugar,
+      zonaNombre: zonaObj ? zonaObj.lugar : "",
       envioMoneda,
       envioMonto,
       envioCUP,
@@ -311,7 +308,7 @@
         }
       }
     } else {
-      mensaje.push("📍 *Entrega:* Coordinar recogida / sin mensajería");
+      mensaje.push("📍 *Entrega:* Coordinar recogida / consultar mensajería");
       mensaje.push("");
       mensaje.push("💳 *Resumen de totales:*");
       if (tieneUSD) mensaje.push(`• *Total USD: $${totales.subtotalUSD.toFixed(2)} USD*`);
@@ -499,6 +496,8 @@
       `;
     }).join("");
 
+    const quiereFlag = leerQuiereMensajeria();
+    const tieneZonas = zonasEnvio.length > 0;
     const totales = calcularTotales(items);
     const zonaActual = leerZonaEnvio();
     const opcionesZona = zonasEnvio.map(
@@ -508,13 +507,13 @@
     footCont.innerHTML = `
       <div class="dnd-envio-box" style="margin-bottom:.75rem;">
         <label class="dnd-envio-label" style="display:flex;align-items:center;gap:.45rem;cursor:pointer;">
-          <input type="checkbox" id="dnd-check-mensajeria" ${totales.quiereMensajeria ? "checked" : ""}>
+          <input type="checkbox" id="dnd-check-mensajeria" ${quiereFlag ? "checked" : ""}>
           <span>🏍️ Solicitar mensajería (aplica a cualquier pedido)</span>
         </label>
-        ${totales.quiereMensajeria ? `
+        ${quiereFlag ? (tieneZonas ? `
           <label class="dnd-envio-label" for="dnd-select-zona" style="display:block;margin-top:.45rem;">Destino de entrega:</label>
           <select id="dnd-select-zona" class="dnd-select-zona">${opcionesZona}</select>
-        ` : ""}
+        ` : `<small style="display:block;margin-top:.35rem;color:#6b7280;">No se pudieron cargar las zonas de mensajería.</small>`) : ""}
       </div>
       <div class="dnd-totales">
         ${renderTotalesHTML(totales)}
