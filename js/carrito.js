@@ -2,29 +2,65 @@
   const CARRITO_STORAGE_KEY = "dndGlowCarritoV1";
   const ENVIO_STORAGE_KEY = "dndGlowEnvioZonaV1";
   const ENVIO_ACTIVO_KEY = "dndGlowEnvioActivoV1";
+  const MENSAJERIA_JSON_URL = "data/mensajeria.json";
 
-  // Tarifas definitivas de mensajería en CUP para D&D Glow
-  const ZONAS_ENVIO_CUP = [
-    { zona: "La Lisa", tarifa: 2000 },
-    { zona: "Marianao", tarifa: 2500 },
-    { zona: "Bauta", tarifa: 2500 },
-    { zona: "Playa", tarifa: 3000 },
-    { zona: "Cerro", tarifa: 3000 },
-    { zona: "San Miguel", tarifa: 3000 },
-    { zona: "Santa Fe", tarifa: 3000 },
-    { zona: "Caimito", tarifa: 3000 },
-    { zona: "Vedado", tarifa: 3500 },
-    { zona: "Nuevo Vedado", tarifa: 3500 },
-    { zona: "Centro Habana", tarifa: 3500 },
-    { zona: "Habana Vieja", tarifa: 3500 },
-    { zona: "Boyeros", tarifa: 3500 },
-    { zona: "Arroyo Naranjo", tarifa: 3500 },
-    { zona: "10 de Octubre", tarifa: 3500 },
-    { zona: "Regla", tarifa: 4000 },
-    { zona: "Guanabacoa", tarifa: 4000 },
-    { zona: "Cotorro", tarifa: 4000 },
-    { zona: "Alamar", tarifa: 4500 }
+  // Respaldo de tarifas de mensajería en CUP para D&D Glow
+  const ZONAS_ENVIO_FALLBACK = [
+    { id: "la-lisa", lugar: "La Lisa", precio: 2000, moneda: "CUP", activo: true },
+    { id: "marianao", lugar: "Marianao", precio: 2500, moneda: "CUP", activo: true },
+    { id: "bauta", lugar: "Bauta", precio: 2500, moneda: "CUP", activo: true },
+    { id: "playa", lugar: "Playa", precio: 3000, moneda: "CUP", activo: true },
+    { id: "cerro", lugar: "Cerro", precio: 3000, moneda: "CUP", activo: true },
+    { id: "san-miguel", lugar: "San Miguel", precio: 3000, moneda: "CUP", activo: true },
+    { id: "santa-fe", lugar: "Santa Fe", precio: 3000, moneda: "CUP", activo: true },
+    { id: "caimito", lugar: "Caimito", precio: 3000, moneda: "CUP", activo: true },
+    { id: "vedado", lugar: "Vedado", precio: 3500, moneda: "CUP", activo: true },
+    { id: "nuevo-vedado", lugar: "Nuevo Vedado", precio: 3500, moneda: "CUP", activo: true },
+    { id: "centro-habana", lugar: "Centro Habana", precio: 3500, moneda: "CUP", activo: true },
+    { id: "habana-vieja", lugar: "Habana Vieja", precio: 3500, moneda: "CUP", activo: true },
+    { id: "boyeros", lugar: "Boyeros", precio: 3500, moneda: "CUP", activo: true },
+    { id: "arroyo-naranjo", lugar: "Arroyo Naranjo", precio: 3500, moneda: "CUP", activo: true },
+    { id: "10-de-octubre", lugar: "10 de Octubre", precio: 3500, moneda: "CUP", activo: true },
+    { id: "regla", lugar: "Regla", precio: 4000, moneda: "CUP", activo: true },
+    { id: "guanabacoa", lugar: "Guanabacoa", precio: 4000, moneda: "CUP", activo: true },
+    { id: "cotorro", lugar: "Cotorro", precio: 4000, moneda: "CUP", activo: true },
+    { id: "alamar", lugar: "Alamar", precio: 4500, moneda: "CUP", activo: true }
   ];
+
+  let zonasEnvio = [...ZONAS_ENVIO_FALLBACK];
+  let cargandoMensajeria = false;
+
+  function normalizarZonas(raw) {
+    const lista = Array.isArray(raw?.mensajeria) ? raw.mensajeria : (Array.isArray(raw) ? raw : []);
+    const limpias = lista
+      .filter((z) => z && z.activo !== false && String(z.lugar || z.zona || "").trim())
+      .map((z, i) => ({
+        id: String(z.id || i),
+        lugar: String(z.lugar || z.zona).trim(),
+        precio: Math.max(0, Number(z.precio ?? z.tarifa) || 0),
+        moneda: z.moneda === "USD" ? "USD" : "CUP",
+        activo: true
+      }));
+    return limpias.length ? limpias : [...ZONAS_ENVIO_FALLBACK];
+  }
+
+  async function cargarMensajeriaRemota(forzarRender = false) {
+    if (cargandoMensajeria) return;
+    cargandoMensajeria = true;
+    try {
+      const resp = await fetch(MENSAJERIA_JSON_URL, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      zonasEnvio = normalizarZonas(data);
+      if (forzarRender) {
+        renderPanelCarrito();
+      }
+    } catch (_) {
+      // Mantiene el respaldo local
+    } finally {
+      cargandoMensajeria = false;
+    }
+  }
 
   function leerCarrito() {
     try {
@@ -45,10 +81,10 @@
 
   function leerZonaEnvio() {
     const guardada = localStorage.getItem(ENVIO_STORAGE_KEY);
-    if (guardada && ZONAS_ENVIO_CUP.some((z) => z.zona === guardada)) {
+    if (guardada && zonasEnvio.some((z) => z.lugar === guardada)) {
       return guardada;
     }
-    return ZONAS_ENVIO_CUP[0].zona;
+    return zonasEnvio[0].lugar;
   }
 
   function leerQuiereMensajeria() {
@@ -162,17 +198,24 @@
 
     const quiereMensajeria = items.length > 0 && leerQuiereMensajeria();
     const zonaNombre = leerZonaEnvio();
-    const zonaObj = ZONAS_ENVIO_CUP.find((z) => z.zona === zonaNombre) || ZONAS_ENVIO_CUP[0];
-    const envioCUP = quiereMensajeria ? zonaObj.tarifa : 0;
+    const zonaObj = zonasEnvio.find((z) => z.lugar === zonaNombre) || zonasEnvio[0];
+    const envioMoneda = zonaObj.moneda === "USD" ? "USD" : "CUP";
+    const envioMonto = quiereMensajeria ? zonaObj.precio : 0;
+    const envioCUP = envioMoneda === "CUP" ? envioMonto : 0;
+    const envioUSD = envioMoneda === "USD" ? envioMonto : 0;
 
     return {
       totalUnidades,
       subtotalUSD,
       subtotalCUP,
       quiereMensajeria,
-      zonaNombre: zonaObj.zona,
+      zonaNombre: zonaObj.lugar,
+      envioMoneda,
+      envioMonto,
       envioCUP,
-      totalCUPConEnvio: subtotalCUP + envioCUP
+      envioUSD,
+      totalCUPConEnvio: subtotalCUP + envioCUP,
+      totalUSDConEnvio: subtotalUSD + envioUSD
     };
   }
 
@@ -243,15 +286,29 @@
     ];
 
     if (totales.quiereMensajeria) {
-      mensaje.push(`🏍️ *Mensajería:* Sí (${totales.zonaNombre}) — $${totales.envioCUP} CUP`);
+      mensaje.push(`🏍️ *Mensajería:* Sí (${totales.zonaNombre}) — $${totales.envioMonto} ${totales.envioMoneda}`);
       mensaje.push("");
       mensaje.push("💳 *Resumen de totales:*");
-      if (tieneCUP) {
-        mensaje.push(`• Subtotal CUP: $${totales.subtotalCUP.toFixed(2)} CUP`);
-        mensaje.push(`• *Total CUP (con envío): $${totales.totalCUPConEnvio.toFixed(2)} CUP*`);
-      }
-      if (tieneUSD) {
-        mensaje.push(`• *Total USD: $${totales.subtotalUSD.toFixed(2)} USD*`);
+      if (totales.envioMoneda === "CUP") {
+        if (tieneCUP) {
+          mensaje.push(`• Subtotal CUP: $${totales.subtotalCUP.toFixed(2)} CUP`);
+          mensaje.push(`• *Total CUP (con envío): $${totales.totalCUPConEnvio.toFixed(2)} CUP*`);
+        } else {
+          mensaje.push(`• *Envío CUP: $${totales.envioCUP.toFixed(2)} CUP*`);
+        }
+        if (tieneUSD) {
+          mensaje.push(`• *Total USD: $${totales.subtotalUSD.toFixed(2)} USD*`);
+        }
+      } else {
+        if (tieneUSD) {
+          mensaje.push(`• Subtotal USD: $${totales.subtotalUSD.toFixed(2)} USD`);
+          mensaje.push(`• *Total USD (con envío): $${totales.totalUSDConEnvio.toFixed(2)} USD*`);
+        } else {
+          mensaje.push(`• *Envío USD: $${totales.envioUSD.toFixed(2)} USD*`);
+        }
+        if (tieneCUP) {
+          mensaje.push(`• *Total CUP: $${totales.subtotalCUP.toFixed(2)} CUP*`);
+        }
       }
     } else {
       mensaje.push("📍 *Entrega:* Coordinar recogida / sin mensajería");
@@ -359,6 +416,7 @@
   function abrirPanelCarrito() {
     asegurarShellCarrito();
     renderPanelCarrito();
+    cargarMensajeriaRemota(true);
     document.getElementById("dnd-carrito-backdrop").classList.add("abierto");
     document.getElementById("dnd-carrito-drawer").classList.add("abierto");
   }
@@ -374,17 +432,28 @@
     const filas = [];
 
     if (totales.quiereMensajeria) {
-      if (tieneCUP) {
-        filas.push(`<div><span>Subtotal CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>`);
-        filas.push(`<div><span>Mensajería (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div>`);
-        filas.push(`<div class="total-destacado"><span>Total CUP (con envío)</span><strong>$${totales.totalCUPConEnvio.toFixed(2)} CUP</strong></div>`);
-        if (tieneUSD) {
+      if (totales.envioMoneda === "CUP") {
+        if (tieneCUP) {
+          filas.push(`<div><span>Subtotal CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>`);
+          filas.push(`<div><span>Mensajería (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div>`);
+          filas.push(`<div class="total-destacado"><span>Total CUP (con envío)</span><strong>$${totales.totalCUPConEnvio.toFixed(2)} CUP</strong></div>`);
+          if (tieneUSD) {
+            filas.push(`<div class="total-destacado"><span>Total USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>`);
+          }
+        } else if (tieneUSD) {
+          filas.push(`<div><span>Subtotal USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>`);
+          filas.push(`<div><span>Mensajería (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div>`);
           filas.push(`<div class="total-destacado"><span>Total USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>`);
         }
-      } else if (tieneUSD) {
-        filas.push(`<div><span>Subtotal USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>`);
-        filas.push(`<div><span>Mensajería (${esc(totales.zonaNombre)})</span><strong>$${totales.envioCUP} CUP</strong></div>`);
-        filas.push(`<div class="total-destacado"><span>Total USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>`);
+      } else {
+        if (tieneUSD) {
+          filas.push(`<div><span>Subtotal USD</span><strong>$${totales.subtotalUSD.toFixed(2)} USD</strong></div>`);
+          filas.push(`<div><span>Mensajería (${esc(totales.zonaNombre)})</span><strong>$${totales.envioUSD} USD</strong></div>`);
+          filas.push(`<div class="total-destacado"><span>Total USD (con envío)</span><strong>$${totales.totalUSDConEnvio.toFixed(2)} USD</strong></div>`);
+        }
+        if (tieneCUP) {
+          filas.push(`<div class="total-destacado"><span>Total CUP</span><strong>$${totales.subtotalCUP.toFixed(2)} CUP</strong></div>`);
+        }
       }
     } else {
       if (tieneUSD) {
@@ -432,8 +501,8 @@
 
     const totales = calcularTotales(items);
     const zonaActual = leerZonaEnvio();
-    const opcionesZona = ZONAS_ENVIO_CUP.map(
-      (z) => `<option value="${esc(z.zona)}" ${z.zona === zonaActual ? "selected" : ""}>${esc(z.zona)} (+$${z.tarifa} CUP)</option>`
+    const opcionesZona = zonasEnvio.map(
+      (z) => `<option value="${esc(z.lugar)}" ${z.lugar === zonaActual ? "selected" : ""}>${esc(z.lugar)} (+$${z.precio} ${esc(z.moneda)})</option>`
     ).join("");
 
     footCont.innerHTML = `
@@ -443,7 +512,7 @@
           <span>🏍️ Solicitar mensajería (aplica a cualquier pedido)</span>
         </label>
         ${totales.quiereMensajeria ? `
-          <label class="dnd-envio-label" for="dnd-select-zona" style="display:block;margin-top:.45rem;">Destino de entrega (tarifa en CUP):</label>
+          <label class="dnd-envio-label" for="dnd-select-zona" style="display:block;margin-top:.45rem;">Destino de entrega:</label>
           <select id="dnd-select-zona" class="dnd-select-zona">${opcionesZona}</select>
         ` : ""}
       </div>
@@ -612,6 +681,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     asegurarShellCarrito();
+    cargarMensajeriaRemota(true);
     refrescarIntegraciones();
     setTimeout(refrescarIntegraciones, 250);
 
@@ -628,6 +698,7 @@
     abrir: abrirPanelCarrito,
     cerrar: cerrarPanelCarrito,
     vaciar: vaciarCarrito,
-    items: leerCarrito
+    items: leerCarrito,
+    recargarMensajeria: () => cargarMensajeriaRemota(true)
   };
 })();
