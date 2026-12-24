@@ -120,7 +120,7 @@
       "precio": 15,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 2,
       "badge": "",
       "disponible": true,
       "imgs": [
@@ -128,13 +128,17 @@
       ],
       "descripcion": "Conjunto de GYM",
       "variantes": {
-        "tallas": [
-          "S",
-          "M"
-        ],
-        "colores": [
-          "Blanco",
-          "Gris"
+        "combinaciones": [
+          {
+            "talla": "S",
+            "color": "Blanco",
+            "stock": 1
+          },
+          {
+            "talla": "M",
+            "color": "Gris",
+            "stock": 1
+          }
         ]
       }
     },
