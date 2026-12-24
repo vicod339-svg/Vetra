@@ -146,7 +146,6 @@ document.addEventListener("productosListos", () => {
             ${combinaciones.map((c, idx) => {
               const stockCombo = Math.max(0, Number(c.stock) || 0);
               const etiqueta = [c.talla, c.color].filter(Boolean).join(" · ") || "Estándar";
-              const estadoCombo = stockCombo > 0 ? `${stockCombo} disp.` : "Agotado";
               return `
                 <button
                   type="button"
@@ -157,7 +156,7 @@ document.addEventListener("productosListos", () => {
                   data-stock="${stockCombo}"
                   ${stockCombo <= 0 ? "disabled" : ""}
                 >
-                  ${escaparTexto(etiqueta)} (${escaparTexto(estadoCombo)})
+                  ${escaparTexto(etiqueta)}${stockCombo <= 0 ? " (Agotado)" : ""}
                 </button>
               `;
             }).join("")}
@@ -266,10 +265,7 @@ document.addEventListener("productosListos", () => {
 
       if (estadoStockEl && combinacionSeleccionada) {
         const stockCombo = Math.max(0, Number(combinacionSeleccionada.stock) || 0);
-        const descCombo = [combinacionSeleccionada.talla, combinacionSeleccionada.color].filter(Boolean).join(" · ");
-        estadoStockEl.textContent = stockCombo > 0
-          ? `✅ Disponible (${stockCombo} en ${descCombo})`
-          : `Agotado (${descCombo})`;
+        estadoStockEl.textContent = stockCombo > 0 ? textoStock(p) : "Agotado";
       }
 
       if (resumenMensajeria) {
