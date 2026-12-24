@@ -219,14 +219,6 @@
       ],
       "descripcion": "Set Dos Piezas de Pantaloneta",
       "variantes": {
-        "tallas": [
-          "M",
-          "L"
-        ],
-        "colores": [
-          "Negro",
-          "Amarillo"
-        ],
         "combinaciones": [
           {
             "talla": "M",
