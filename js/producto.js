@@ -1,4 +1,4 @@
-document.addEventListener("productosListos", () => {
+document.addEventListener("productosListos", async () => {
   const id = parseInt(new URLSearchParams(location.search).get("id"));
   const p = productos.find(x => x.id === id);
   const cont = document.getElementById("detalle");
@@ -6,25 +6,44 @@ document.addEventListener("productosListos", () => {
   const idsCategoriasActivas = categorias.map(c => c.id);
   const esValido = p && idsCategoriasActivas.includes(p.categoria);
 
-  const ZONAS_MENSAJERIA = [
-    { zona: "La Lisa", precio: 2000 },
-    { zona: "Marianao", precio: 2500 },
-    { zona: "Bauta", precio: 2500 },
-    { zona: "Playa", precio: 3000 },
-    { zona: "Cerro", precio: 3000 },
-    { zona: "San Miguel", precio: 3000 },
-    { zona: "Santa Fe", precio: 3000 },
-    { zona: "Caimito", precio: 3000 },
-    { zona: "Vedado o Nuevo Vedado", precio: 3500 },
-    { zona: "Centro Habana o Habana Vieja", precio: 3500 },
-    { zona: "Boyeros", precio: 3500 },
-    { zona: "Arroyo Naranjo", precio: 3500 },
-    { zona: "10 de Octubre", precio: 3500 },
-    { zona: "Regla", precio: 4000 },
-    { zona: "Guanabacoa", precio: 4000 },
-    { zona: "Cotorro", precio: 4000 },
-    { zona: "Alamar", precio: 4500 }
-  ];
+  const MENSAJERIA_JSON_URL = "data/mensajeria.json";
+  const MENSAJERIA_CACHE_KEY = "dndGlowMensajeriaCacheV1";
+
+  function normalizarZonas(raw) {
+    const lista = Array.isArray(raw?.mensajeria) ? raw.mensajeria : (Array.isArray(raw) ? raw : []);
+    return lista
+      .filter(z => z && z.activo !== false && String(z.lugar || z.zona || "").trim())
+      .map((z, i) => ({
+        id: String(z.id || i),
+        lugar: String(z.lugar || z.zona).trim(),
+        precio: Math.max(0, Number(z.precio ?? z.tarifa) || 0),
+        moneda: z.moneda === "USD" ? "USD" : "CUP",
+        activo: true
+      }));
+  }
+
+  async function cargarZonasMensajeria() {
+    try {
+      const resp = await fetch(MENSAJERIA_JSON_URL, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      const zonas = normalizarZonas(data);
+      try {
+        localStorage.setItem(MENSAJERIA_CACHE_KEY, JSON.stringify({ mensajeria: zonas }));
+      } catch (_) {}
+      return zonas;
+    } catch (_) {
+      try {
+        const raw = localStorage.getItem(MENSAJERIA_CACHE_KEY);
+        if (!raw) return [];
+        return normalizarZonas(JSON.parse(raw));
+      } catch (_) {
+        return [];
+      }
+    }
+  }
+
+  const zonasMensajeria = await cargarZonasMensajeria();
 
   let tallaSeleccionada = "";
   let colorSeleccionado = "";
@@ -79,8 +98,8 @@ document.addEventListener("productosListos", () => {
     return `<p class="descripcion-producto">${conSaltos.replace(/\n/g, "<br>")}</p>`;
   }
 
-  function formatearCUP(num) {
-    return "$" + num.toLocaleString("en-US") + " CUP";
+  function formatearMonto(num, moneda = "CUP") {
+    return "$" + Number(num || 0).toLocaleString("en-US") + ` ${moneda === "USD" ? "USD" : "CUP"}`;
   }
 
   function obtenerInfoPrecioProducto(prod) {
@@ -119,12 +138,13 @@ document.addEventListener("productosListos", () => {
       if (colorSeleccionado) textoExtra += `Color: ${colorSeleccionado}`;
     }
     if (mensajeriaSeleccionada) {
+      const monedaEnvio = mensajeriaSeleccionada.moneda === "USD" ? "USD" : "CUP";
       const infoPrecio = obtenerInfoPrecioProducto(p);
-      const tarifaCup = formatearCUP(mensajeriaSeleccionada.precio);
-      textoExtra += ` | Mensajería: ${mensajeriaSeleccionada.zona} (${tarifaCup})`;
+      const tarifaTexto = formatearMonto(mensajeriaSeleccionada.precio, monedaEnvio);
+      textoExtra += ` | Mensajería: ${mensajeriaSeleccionada.lugar} (${tarifaTexto})`;
 
-      if (infoPrecio.monto && infoPrecio.moneda === "CUP") {
-        textoExtra += ` | Total estimado: ${formatearCUP(infoPrecio.monto + mensajeriaSeleccionada.precio)}`;
+      if (infoPrecio.monto && infoPrecio.moneda === monedaEnvio) {
+        textoExtra += ` | Total estimado: ${formatearMonto(infoPrecio.monto + mensajeriaSeleccionada.precio, monedaEnvio)}`;
       }
     }
     return textoExtra.trim();
@@ -186,20 +206,21 @@ document.addEventListener("productosListos", () => {
       }
     }
 
+    const tieneZonas = zonasMensajeria.length > 0;
     const htmlMensajeria = `
       <div class="bloque-mensajeria-producto">
         <div class="mensajeria-badge">🏍️ Servicio de mensajería disponible</div>
         <label for="select-mensajeria-producto" class="mensajeria-label">
-          Selecciona el lugar y su tarifa (en CUP):
+          Selecciona el lugar y su tarifa:
         </label>
-        <select id="select-mensajeria-producto" class="select-mensajeria-producto">
-          <option value="">Sin mensajería / Coordinar recogida</option>
-          ${ZONAS_MENSAJERIA.map((z, i) => `
-            <option value="${i}">${z.zona} — ${formatearCUP(z.precio)}</option>
+        <select id="select-mensajeria-producto" class="select-mensajeria-producto" ${tieneZonas ? "" : "disabled"}>
+          <option value="">${tieneZonas ? "Sin mensajería / Coordinar recogida" : "Zonas no disponibles temporalmente"}</option>
+          ${zonasMensajeria.map((z, i) => `
+            <option value="${i}">${escaparTexto(z.lugar)} — ${formatearMonto(z.precio, z.moneda)}</option>
           `).join("")}
         </select>
         <p id="resumen-mensajeria-producto" class="resumen-mensajeria-producto">
-          Pago al recibir · Mensajería en CUP · Elige tu zona para calcular el envío.
+          ${tieneZonas ? "Pago al recibir · Elige tu zona para calcular el envío." : "Consulta la tarifa de envío por WhatsApp."}
         </p>
       </div>
     `;
@@ -270,15 +291,18 @@ document.addEventListener("productosListos", () => {
 
       if (resumenMensajeria) {
         if (mensajeriaSeleccionada) {
-          const tarifaCup = formatearCUP(mensajeriaSeleccionada.precio);
-          if (infoPrecio.monto && infoPrecio.moneda === "CUP") {
-            const totalCup = formatearCUP(infoPrecio.monto + mensajeriaSeleccionada.precio);
-            resumenMensajeria.innerHTML = `Envío a <strong>${mensajeriaSeleccionada.zona}</strong>: <strong>${tarifaCup}</strong> · Total estimado: <strong>${totalCup}</strong>`;
+          const monedaEnvio = mensajeriaSeleccionada.moneda === "USD" ? "USD" : "CUP";
+          const tarifaTexto = formatearMonto(mensajeriaSeleccionada.precio, monedaEnvio);
+          if (infoPrecio.monto && infoPrecio.moneda === monedaEnvio) {
+            const totalTexto = formatearMonto(infoPrecio.monto + mensajeriaSeleccionada.precio, monedaEnvio);
+            resumenMensajeria.innerHTML = `Envío a <strong>${escaparTexto(mensajeriaSeleccionada.lugar)}</strong>: <strong>${tarifaTexto}</strong> · Total estimado: <strong>${totalTexto}</strong>`;
           } else {
-            resumenMensajeria.innerHTML = `Envío a <strong>${mensajeriaSeleccionada.zona}</strong>: <strong>${tarifaCup}</strong> · Pago al recibir.`;
+            resumenMensajeria.innerHTML = `Envío a <strong>${escaparTexto(mensajeriaSeleccionada.lugar)}</strong>: <strong>${tarifaTexto}</strong> · Pago al recibir.`;
           }
         } else {
-          resumenMensajeria.textContent = "Pago al recibir · Mensajería en CUP · Elige tu zona para calcular el envío.";
+          resumenMensajeria.textContent = tieneZonas
+            ? "Pago al recibir · Elige tu zona para calcular el envío."
+            : "Consulta la tarifa de envío por WhatsApp.";
         }
       }
 
@@ -330,7 +354,7 @@ document.addEventListener("productosListos", () => {
     if (selectMensajeria) {
       selectMensajeria.addEventListener("change", (e) => {
         const idx = e.target.value;
-        mensajeriaSeleccionada = idx !== "" ? ZONAS_MENSAJERIA[Number(idx)] : null;
+        mensajeriaSeleccionada = idx !== "" ? zonasMensajeria[Number(idx)] : null;
         actualizarWhatsAppYResumen();
       });
     }
