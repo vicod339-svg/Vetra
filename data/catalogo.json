@@ -98,9 +98,9 @@
       "precio": 2,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 0,
       "badge": "OFERTA",
-      "disponible": true,
+      "disponible": false,
       "imgs": [
         "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236931422.jpg"
       ],
