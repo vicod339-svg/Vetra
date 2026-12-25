@@ -421,6 +421,63 @@
           "M"
         ]
       }
+    },
+    {
+      "id": 1798236694773,
+      "nombre": "Conjunto térmico deportivo",
+      "precio": 18,
+      "moneda": "USD",
+      "categoria": "ropa",
+      "stock": 99,
+      "badge": "",
+      "disponible": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798234897282.jpg"
+      ],
+      "descripcion": "Conjunto térmico deportivo",
+      "variantes": {
+        "tallas": [
+          "M"
+        ]
+      }
+    },
+    {
+      "id": 1798236766377,
+      "nombre": "Ajustador",
+      "precio": 2000,
+      "moneda": "CUP",
+      "categoria": "ropa",
+      "stock": 99,
+      "badge": "",
+      "disponible": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798234715889.jpg"
+      ],
+      "descripcion": "Ajustador",
+      "variantes": {
+        "tallas": [
+          "34 B"
+        ]
+      }
+    },
+    {
+      "id": 1798236827628,
+      "nombre": "Vestido Tornaboda",
+      "precio": 10,
+      "moneda": "USD",
+      "categoria": "ropa",
+      "stock": 99,
+      "badge": "",
+      "disponible": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img-20261225-wa0019.jpg"
+      ],
+      "descripcion": "Vestido Tornaboda",
+      "variantes": {
+        "tallas": [
+          "M"
+        ]
+      }
     }
   ]
 }
