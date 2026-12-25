@@ -33,12 +33,35 @@
   ],
   "productos": [
     {
+      "id": 1798240145703,
+      "nombre": "Juego de Pantaloneta 2",
+      "precio": 17,
+      "moneda": "USD",
+      "categoria": "ropa",
+      "stock": 45,
+      "badge": "",
+      "disponible": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img_20261225_190941.jpg"
+      ],
+      "descripcion": "Set Dos Piezas de Pantaloneta",
+      "variantes": {
+        "combinaciones": [
+          {
+            "talla": "L",
+            "color": "Mantequilla",
+            "stock": 45
+          }
+        ]
+      }
+    },
+    {
       "id": 1798240063723,
       "nombre": "Conjunto de GYM 2",
       "precio": 15,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 1,
+      "stock": 24,
       "badge": "",
       "disponible": true,
       "imgs": [
@@ -143,7 +166,7 @@
       "precio": 15,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 5,
+      "stock": 22,
       "badge": "",
       "disponible": true,
       "imgs": [
@@ -233,7 +256,7 @@
       "precio": 17,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 90,
+      "stock": 45,
       "badge": "",
       "disponible": true,
       "imgs": [
@@ -245,11 +268,6 @@
           {
             "talla": "M",
             "color": "Negro",
-            "stock": 45
-          },
-          {
-            "talla": "L",
-            "color": "Amarillo",
             "stock": 45
           }
         ]
