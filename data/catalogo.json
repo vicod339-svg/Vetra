@@ -42,7 +42,7 @@
       "badge": "OFERTA LIMITADA",
       "disponible": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/limpiadorfacialee-1.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798237682267.jpg"
       ],
       "descripcion": "🌟 ¿Por qué te encantará?\n🌸 Agua de Rosas: Hidrata y calma la piel.\n🌿 Extracto de Cúrcuma: Ilumina y unifica el tono.\n💧 Ácido Kójico: Ayuda a disminuir manchas y aclarar la piel.\n✨ Cepillo Aplicador de Silicona: Masajea y exfolia suavemente mientras limpias.",
       "variantes": null
@@ -167,7 +167,7 @@
       "badge": "ESPECIAL",
       "disponible": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798237665415.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236967428.jpg"
       ],
       "descripcion": "Diadema de SPA y Skincare",
       "variantes": null
@@ -204,7 +204,7 @@
       "badge": "OFERTA LIMITADA",
       "disponible": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236980134.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798237671086.jpg"
       ],
       "descripcion": "Extractor de Puntos Negros",
       "variantes": null
@@ -262,7 +262,7 @@
       "badge": "PRECIO ESPECIAL",
       "disponible": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798237702735.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236958422.jpg"
       ],
       "descripcion": "Kit de Skincare y SPA",
       "variantes": null
@@ -478,6 +478,21 @@
           "M"
         ]
       }
+    },
+    {
+      "id": 1798239632733,
+      "nombre": "Kit de Cuidado Facial de Arroz",
+      "precio": 10,
+      "moneda": "USD",
+      "categoria": "belleza",
+      "stock": 0,
+      "badge": "",
+      "disponible": false,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798237676868.jpg"
+      ],
+      "descripcion": "Kit de Cuidado Facial de Arroz",
+      "variantes": null
     }
   ]
 }
