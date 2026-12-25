@@ -402,6 +402,25 @@
       ],
       "descripcion": "Tamaño mini (ideal para ojeras, ojos y nariz)  \n​Precisión para áreas pequeñas y difíciles  \n​Ultra suave, compacta y sin látex  \n​Crece al humedecer para mayor suavidad",
       "variantes": null
+    },
+    {
+      "id": 1798236550089,
+      "nombre": "Conjunto Deportivo",
+      "precio": 15,
+      "moneda": "USD",
+      "categoria": "ropa",
+      "stock": 99,
+      "badge": "",
+      "disponible": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798234988645.jpg"
+      ],
+      "descripcion": "Conjunto deportivo",
+      "variantes": {
+        "tallas": [
+          "M"
+        ]
+      }
     }
   ]
 }
