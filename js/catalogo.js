@@ -14,12 +14,21 @@ function obtenerImagenProducto(p) {
   return p?.imagen || p?.foto || p?.img || "";
 }
 
+function obtenerProductosDestacados(lista, limite = 6) {
+  const disponibles = (Array.isArray(lista) ? lista : [])
+    .filter((p) => p && p.disponible !== false && Number(p.stock) > 0);
+  const marcados = disponibles.filter((p) => Boolean(p.destacado));
+  return (marcados.length ? marcados : disponibles).slice(0, limite);
+}
+
 let categoriaActiva = "todos";
+let soloDestacadosActivo = false;
 let textoBusqueda = "";
 let ordenActivo = "recientes";
 
 function obtenerCategoriaInicial() {
   const params = new URLSearchParams(window.location.search);
+  soloDestacadosActivo = params.get("destacados") === "1";
   return params.get("cat") || "todos";
 }
 
@@ -35,7 +44,7 @@ function renderFiltros() {
   cont.innerHTML = botones.map((b) => `
     <button
       type="button"
-      class="filtro ${categoriaActiva === b.slug ? "activo" : ""}"
+      class="filtro ${!soloDestacadosActivo && categoriaActiva === b.slug ? "activo" : ""}"
       data-cat="${escapeAtributoHTML(b.slug)}"
     >${escapeAtributoHTML(b.nombre)}</button>
   `).join("");
@@ -46,6 +55,7 @@ function filtrarYOrdenarProductos() {
 
   let lista = productos.filter((p) => {
     const catProd = p.categoria || p.categoriaId || "";
+    const pasaDestacado = !soloDestacadosActivo || Boolean(p.destacado);
     const pasaCat = categoriaActiva === "todos" || catProd === categoriaActiva;
     const q = textoBusqueda.trim().toLowerCase();
     const badgeTexto = p.badge || p.etiqueta || "";
@@ -53,7 +63,7 @@ function filtrarYOrdenarProductos() {
       String(p.nombre || "").toLowerCase().includes(q) ||
       String(p.descripcion || "").toLowerCase().includes(q) ||
       String(badgeTexto).toLowerCase().includes(q);
-    return pasaCat && pasaTexto;
+    return pasaDestacado && pasaCat && pasaTexto;
   });
 
   if (ordenActivo === "precio-asc") {
@@ -65,6 +75,43 @@ function filtrarYOrdenarProductos() {
   }
 
   return lista;
+}
+
+function renderTarjetaProducto(p) {
+  const badgeTexto = p.badge || p.etiqueta || "";
+  const badgeSlug = normalizarBadgeGS(badgeTexto);
+  const imgSrc = obtenerImagenProducto(p);
+  const msgWA = typeof textoWhatsAppProducto === "function"
+    ? textoWhatsAppProducto(p)
+    : `Hola, me interesa: ${p.nombre}`;
+
+  return `
+    <article class="card-producto" data-producto-id="${escapeAtributoHTML(p.id)}">
+      <a href="producto.html?id=${encodeURIComponent(p.id)}">
+        ${badgeTexto ? `<span class="etiqueta ${escapeAtributoHTML(badgeSlug)}">${escapeAtributoHTML(badgeTexto)}</span>` : ""}
+        ${imgSrc ? `<img src="${escapeAtributoHTML(imgSrc)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">` : `<div class="sin-foto">Sin imagen</div>`}
+      </a>
+      <h3><a href="producto.html?id=${encodeURIComponent(p.id)}">${escapeAtributoHTML(p.nombre)}</a></h3>
+      <p class="precio">${escapeAtributoHTML(formatearPrecio(p))}</p>
+      <p class="estado ${claseStock(p)}">${escapeAtributoHTML(textoStock(p))}</p>
+      <a
+        href="${escapeAtributoHTML(linkWhatsApp(p))}"
+        data-wa-mensaje="${escapeAtributoHTML(msgWA)}"
+        target="_blank"
+        rel="noopener"
+        class="btn-wa"
+      >💬 Consultar por WhatsApp</a>
+    </article>
+  `;
+}
+
+function renderDestacados() {
+  const cont = document.getElementById("destacados");
+  if (!cont || !Array.isArray(productos)) return;
+
+  const lista = obtenerProductosDestacados(productos, 6);
+  if (!lista.length) return;
+  cont.innerHTML = lista.map(renderTarjetaProducto).join("");
 }
 
 function renderCatalogo() {
@@ -83,38 +130,13 @@ function renderCatalogo() {
     return;
   }
 
-  cont.innerHTML = lista.map((p) => {
-    const badgeTexto = p.badge || p.etiqueta || "";
-    const badgeSlug = normalizarBadgeGS(badgeTexto);
-    const imgSrc = obtenerImagenProducto(p);
-    const msgWA = typeof textoWhatsAppProducto === "function"
-      ? textoWhatsAppProducto(p)
-      : `Hola, me interesa: ${p.nombre}`;
-
-    return `
-      <article class="card-producto">
-        <a href="producto.html?id=${encodeURIComponent(p.id)}">
-          ${badgeTexto ? `<span class="etiqueta ${escapeAtributoHTML(badgeSlug)}">${escapeAtributoHTML(badgeTexto)}</span>` : ""}
-          ${imgSrc ? `<img src="${escapeAtributoHTML(imgSrc)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">` : `<div class="sin-foto">Sin imagen</div>`}
-        </a>
-        <h3><a href="producto.html?id=${encodeURIComponent(p.id)}">${escapeAtributoHTML(p.nombre)}</a></h3>
-        <p class="precio">${escapeAtributoHTML(formatearPrecio(p))}</p>
-        <p class="estado ${claseStock(p)}">${escapeAtributoHTML(textoStock(p))}</p>
-        <a
-          href="${escapeAtributoHTML(linkWhatsApp(p))}"
-          data-wa-mensaje="${escapeAtributoHTML(msgWA)}"
-          target="_blank"
-          rel="noopener"
-          class="btn-wa"
-        >💬 Consultar por WhatsApp</a>
-      </article>
-    `;
-  }).join("");
+  cont.innerHTML = lista.map(renderTarjetaProducto).join("");
 }
 
 function pintarCatalogo() {
   renderFiltros();
   renderCatalogo();
+  renderDestacados();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -126,6 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
     filtrosEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".filtro");
       if (!btn) return;
+      soloDestacadosActivo = false;
       categoriaActiva = btn.dataset.cat || "todos";
       pintarCatalogo();
     });
