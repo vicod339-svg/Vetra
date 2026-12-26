@@ -112,5 +112,13 @@
   <script src="js/inicio.js"></script>
   <script src="js/efectos.js"></script>
   <script src="js/carrito.js"></script>
+  <script>
+    window.addEventListener("load", () => {
+      if (typeof productos !== "undefined" && Array.isArray(productos) && !window.productos) {
+        window.productos = productos;
+      }
+      document.dispatchEvent(new Event("productosListos"));
+    });
+  </script>
 </body>
 </html>
