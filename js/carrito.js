@@ -545,8 +545,9 @@
   }
 
   function inyectarBotonesEnTarjetas() {
-    if (!Array.isArray(productos) || !productos.length) return;
-    const mapa = new Map(productos.map((p) => [String(p.id).trim(), p]));
+    const listaProductos = typeof productos !== "undefined" && Array.isArray(productos) ? productos : [];
+    if (!listaProductos.length) return;
+    const mapa = new Map(listaProductos.map((p) => [String(p.id).trim(), p]));
 
     document.querySelectorAll(".card-producto, [data-producto-id]").forEach((card) => {
       if (card.querySelector(".dnd-btn-add-card")) return;
@@ -591,8 +592,9 @@
 
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
-    if (!id || !Array.isArray(productos)) return;
-    const prod = productos.find((p) => String(p.id).trim() === String(id).trim());
+    const listaProductos = typeof productos !== "undefined" && Array.isArray(productos) ? productos : [];
+    if (!id || !listaProductos.length) return;
+    const prod = listaProductos.find((p) => String(p.id).trim() === String(id).trim());
     if (!prod || prod.disponible === false || Number(prod.stock) === 0) return;
 
     const ancla = detalle.querySelector(".btn-wa.grande") || detalle.querySelector(".bloque-mensajeria-producto") || detalle.querySelector(".info");
