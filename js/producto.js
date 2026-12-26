@@ -1,7 +1,8 @@
 document.addEventListener("productosListos", async () => {
-  const id = parseInt(new URLSearchParams(location.search).get("id"));
-  const p = productos.find(x => x.id === id);
+  const id = parseInt(new URLSearchParams(location.search).get("id"), 10);
+  const p = productos.find(x => Number(x.id) === id);
   const cont = document.getElementById("detalle");
+  if (!cont) return;
 
   const idsCategoriasActivas = categorias.map(c => c.id);
   const esValido = p && idsCategoriasActivas.includes(p.categoria);
@@ -231,7 +232,7 @@ document.addEventListener("productosListos", async () => {
       htmlMiniaturas = `
         <div class="galeria-miniaturas">
           ${imgs.map((img, index) => `
-            <img src="${img}" class="miniatura ${index === 0 ? "activa" : ""}" data-index="${index}" alt="Miniatura ${index + 1}">
+            <img src="${escaparTexto(img)}" class="miniatura ${index === 0 ? "activa" : ""}" data-index="${index}" alt="Miniatura ${index + 1}">
           `).join("")}
         </div>
       `;
@@ -241,7 +242,7 @@ document.addEventListener("productosListos", async () => {
 
     cont.innerHTML = `
       <div class="galeria-contenedor">
-        <img src="${imgs[0] || "00Portada.jpg"}" id="img-principal" class="img-principal" alt="${escaparTexto(p.nombre)}">
+        <img src="${escaparTexto(imgs[0] || "00Portada.jpg")}" id="img-principal" class="img-principal" alt="${escaparTexto(p.nombre)}">
         ${htmlMiniaturas}
       </div>
 
@@ -257,7 +258,7 @@ document.addEventListener("productosListos", async () => {
         ${p.disponible && p.stock > 0
           ? `
             <button type="button" id="btn-add-carrito-detalle" class="dnd-btn-add-detalle" data-dnd-prod-id="${escaparTexto(p.id)}">🛒 Añadir al carrito</button>
-            <a href="${linkWhatsApp(p)}" id="btn-wa-dinamico" data-wa-mensaje="${msgInicial}" target="_blank" class="btn-wa grande">💬 Consultar por WhatsApp</a>
+            <a href="${linkWhatsApp(p)}" id="btn-wa-dinamico" data-wa-mensaje="${msgInicial}" target="_blank" rel="noopener" class="btn-wa grande">💬 Consultar por WhatsApp</a>
           `
           : `<button class="btn-deshabilitado" disabled>No disponible</button>`}
       </div>
@@ -267,9 +268,9 @@ document.addEventListener("productosListos", async () => {
     const miniaturas = document.querySelectorAll(".miniatura");
     miniaturas.forEach(mini => {
       mini.addEventListener("click", (e) => {
-        imgPrincipal.src = e.target.src;
+        imgPrincipal.src = e.currentTarget.src;
         miniaturas.forEach(m => m.classList.remove("activa"));
-        e.target.classList.add("activa");
+        e.currentTarget.classList.add("activa");
       });
     });
 
@@ -286,7 +287,16 @@ document.addEventListener("productosListos", async () => {
 
       if (estadoStockEl && combinacionSeleccionada) {
         const stockCombo = Math.max(0, Number(combinacionSeleccionada.stock) || 0);
-        estadoStockEl.textContent = stockCombo > 0 ? textoStock(p) : "Agotado";
+        if (stockCombo <= 0) {
+          estadoStockEl.textContent = "❌ Agotado";
+          estadoStockEl.className = "estado agotado";
+        } else if (stockCombo <= 5) {
+          estadoStockEl.textContent = `🔥 ¡Solo quedan ${stockCombo} en esta combinación!`;
+          estadoStockEl.className = "estado poco-stock";
+        } else {
+          estadoStockEl.textContent = "✅ Disponible";
+          estadoStockEl.className = "estado disponible";
+        }
       }
 
       if (resumenMensajeria) {
@@ -338,11 +348,12 @@ document.addEventListener("productosListos", async () => {
 
     botonesOpcion.forEach(btn => {
       btn.addEventListener("click", (e) => {
-        const tipo = e.target.getAttribute("data-tipo");
-        const valor = e.target.getAttribute("data-valor");
-        const hermanos = e.target.parentElement.querySelectorAll(".opcion-btn");
+        const el = e.currentTarget;
+        const tipo = el.getAttribute("data-tipo");
+        const valor = el.getAttribute("data-valor");
+        const hermanos = el.parentElement.querySelectorAll(".opcion-btn");
         hermanos.forEach(h => h.classList.remove("activo"));
-        e.target.classList.add("activo");
+        el.classList.add("activo");
 
         if (tipo === "talla") tallaSeleccionada = valor;
         if (tipo === "color") colorSeleccionado = valor;
