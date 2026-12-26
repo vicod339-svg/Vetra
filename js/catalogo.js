@@ -8,7 +8,7 @@ function normalizarBadgeGS(badge) {
     .replace(/^-|-$/g, "");
 }
 
-function obtenerImageProducto(p) {
+function obtenerImagenProducto(p) {
   if (Array.isArray(p?.imgs) && p.imgs.length && p.imgs[0]) return p.imgs[0];
   if (Array.isArray(p?.imagenes) && p.imagenes.length && p.imagenes[0]) return p.imagenes[0];
   return p?.imagen || p?.foto || p?.img || "";
