@@ -380,37 +380,68 @@
 
   function construirResumenPedido() {
     const t = calcularTotales();
-    const lineas = ["Hola, quiero hacer este pedido en D&D Glow:", ""];
+    const lineas = [
+      "✨ *D&D Glow* 🇨🇺 — Nuevo pedido",
+      "━━━━━━━━━━━━━━",
+      `📦 *Total de piezas:* ${t.totalUnidades}`,
+      "🛍️ *Productos:*"
+    ];
 
     carrito.forEach((it, idx) => {
+      const cantidad = Number(it.cantidad) || 1;
       const detalles = [it.talla && `Talla: ${it.talla}`, it.color && `Color: ${it.color}`, it.variante]
         .filter(Boolean)
         .join(" · ");
-      const sub = (Number(it.precio) || 0) * (Number(it.cantidad) || 1);
+      const sub = (Number(it.precio) || 0) * cantidad;
       lineas.push(
-        `${idx + 1}. ${it.nombre}${detalles ? ` (${detalles})` : ""} x${it.cantidad} — ${formatearMonto(sub, it.moneda)}`
+        `${idx + 1}. *${cantidad}x ${it.nombre}*${detalles ? ` (${detalles})` : ""} — ${formatearMonto(sub, it.moneda)}`
       );
     });
 
-    lineas.push("");
-    const subTexto = Object.entries(t.subtotales)
-      .map(([mon, val]) => formatearMonto(val, mon))
-      .join(" + ");
-    lineas.push(`Subtotal: ${subTexto || "$0.00 CUP"}`);
+    lineas.push("", "━━━━━━━━━━━━━━");
 
     if (t.envio) {
-      lineas.push(
-        `Mensajería: ${t.envio.zona.lugar} (${t.envio.monto > 0 ? formatearMonto(t.envio.monto, t.envio.moneda) : "Gratis"})`
-      );
+      const envioTexto = t.envio.monto > 0 ? formatearMonto(t.envio.monto, t.envio.moneda) : "Gratis";
+      lineas.push(`🏍️ *Mensajería:* Sí (${t.envio.zona.lugar}) — ${envioTexto}`);
+    } else {
+      lineas.push("🏍️ *Mensajería:* A coordinar");
     }
 
-    if (t.hayMezcla) {
-      lineas.push("⚠️ Nota: pedido con monedas mixtas (confirmar tasa/total al recibir).");
+    const subtotalCup = Number(t.subtotales.CUP) || 0;
+    const subtotalUsd = Number(t.subtotales.USD) || 0;
+    const envioCup = t.envio && t.envio.moneda === "CUP" ? Number(t.envio.monto) || 0 : 0;
+    const envioUsd = t.envio && t.envio.moneda === "USD" ? Number(t.envio.monto) || 0 : 0;
+    const totalCup = subtotalCup + envioCup;
+    const totalUsd = subtotalUsd + envioUsd;
+
+    lineas.push("", "💳 *Resumen de totales:*");
+
+    if (subtotalCup > 0 || envioCup > 0) {
+      lineas.push(`• Subtotal CUP: ${formatearMonto(subtotalCup, "CUP")}`);
+      lineas.push(`• *Total CUP (con envío): ${formatearMonto(totalCup, "CUP")}*`);
+    }
+
+    if (subtotalUsd > 0 || envioUsd > 0) {
+      if (envioUsd > 0) {
+        lineas.push(`• Subtotal USD: ${formatearMonto(subtotalUsd, "USD")}`);
+        lineas.push(`• *Total USD (con envío): ${formatearMonto(totalUsd, "USD")}*`);
+      } else {
+        lineas.push(`• *Total USD: ${formatearMonto(totalUsd, "USD")}*`);
+      }
     }
 
     if (notaEntrega.trim()) {
-      lineas.push(`Referencia / nota: ${notaEntrega.trim()}`);
+      lineas.push(`• Referencia / nota: ${notaEntrega.trim()}`);
     }
+
+    if (t.hayMezcla) {
+      lineas.push("⚠️ _Nota: pedido con monedas mixtas; confirmar tasa/total al recibir._");
+    }
+
+    lineas.push(
+      "━━━━━━━━━━━━━━",
+      "¿Me confirman disponibilidad y coordinamos el pago/entrega? Gracias."
+    );
 
     return lineas.join("\n");
   }
