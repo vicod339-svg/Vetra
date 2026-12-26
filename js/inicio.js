@@ -1,4 +1,5 @@
 let intervaloCarruselInicio = null;
+let ultimoHashInicio = "";
 
 function normalizarBadgeGS(badge) {
   if (!badge) return "";
@@ -196,6 +197,29 @@ function renderDestacados() {
 }
 
 function pintarInicio() {
+  const hashActual = JSON.stringify({
+    cats: Array.isArray(categorias) ? categorias.map((c) => [c.id, c.nombre, c.icono]) : [],
+    prods: Array.isArray(productos)
+      ? productos.map((p) => [
+          p.id,
+          p.nombre,
+          p.precio,
+          p.precioAnterior,
+          p.moneda,
+          p.stock,
+          p.disponible,
+          p.destacado,
+          p.ordenDestacado,
+          p.imgs
+        ])
+      : []
+  });
+
+  if (hashActual === ultimoHashInicio && document.getElementById("destacados")?.children.length) {
+    return;
+  }
+  ultimoHashInicio = hashActual;
+
   renderCategorias();
   renderDestacados();
 }
