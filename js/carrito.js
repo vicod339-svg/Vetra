@@ -596,12 +596,11 @@
       .map(([mon, val]) => `<div><strong>${formatearMonto(val, mon)}</strong></div>`)
       .join("");
 
-    const waLinksHtml = (window.WHATSAPP_NUMEROS || [{ label: "WhatsApp", numero: "5358568507", visible: "+53 5856 8507" }])
-      .map(
-        (w) =>
-          `<a href="${window.construirUrlWhatsApp ? window.construirUrlWhatsApp(w.numero, resumenTexto) : `https://wa.me/${w.numero}?text=${encodeURIComponent(resumenTexto)}`}" target="_blank" rel="noopener" style="display:block;text-align:center;padding:.72rem;border-radius:10px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700;margin-top:.45rem;">💬 Enviar por ${escapeHtml(w.label)}</a>`
-      )
-      .join("");
+    const waActionHtml = `
+      <button type="button" id="dnd-enviar-wa" style="display:block;width:100%;text-align:center;padding:.75rem;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;margin-top:.45rem;cursor:pointer;font-family:inherit;font-size:.98rem;">
+        💬 Enviar pedido por WhatsApp
+      </button>
+    `;
 
     cuerpo.innerHTML = `
       ${avisosHtml}
@@ -633,7 +632,7 @@
       </div>
       <div id="dnd-copiado-msg" style="font-size:.78rem;color:#15803d;min-height:1.1rem;margin-top:.35rem;text-align:center;"></div>
 
-      <div style="margin-top:.35rem;">${waLinksHtml}</div>
+      <div style="margin-top:.35rem;">${waActionHtml}</div>
     `;
 
     cuerpo.querySelectorAll("[data-accion]").forEach((btn) => {
@@ -676,6 +675,26 @@
     const btnVaciar = document.getElementById("dnd-vaciar-carrito");
     if (btnVaciar) {
       btnVaciar.addEventListener("click", vaciar);
+    }
+
+    const btnEnviarWa = document.getElementById("dnd-enviar-wa");
+    if (btnEnviarWa) {
+      btnEnviarWa.addEventListener("click", () => {
+        const textoActual = construirResumenPedido();
+        cerrar();
+        if (typeof window.abrirSelectorWhatsApp === "function") {
+          window.abrirSelectorWhatsApp(textoActual);
+          return;
+        }
+        const fallbackNumero =
+          (Array.isArray(window.WHATSAPP_NUMEROS) && window.WHATSAPP_NUMEROS[0]?.numero) ||
+          "5358568507";
+        const url =
+          typeof window.construirUrlWhatsApp === "function"
+            ? window.construirUrlWhatsApp(fallbackNumero, textoActual)
+            : `https://wa.me/${fallbackNumero}?text=${encodeURIComponent(textoActual)}`;
+        window.open(url, "_blank", "noopener");
+      });
     }
   }
 
