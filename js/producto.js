@@ -321,6 +321,18 @@ document.addEventListener("productosListos", async () => {
       `;
     }
 
+    const oferta = typeof obtenerInfoOferta === "function"
+      ? obtenerInfoOferta(p)
+      : { enOferta: false, anteriorFmt: "", porcentaje: 0 };
+
+    const htmlPrecioDetalle = oferta.enOferta
+      ? `<div class="bloque-precio-oferta">
+           <span class="badge-oferta">-${oferta.porcentaje}%</span>
+           <p class="precio">${formatearPrecio(p)}</p>
+           <del class="precio-anterior">${escaparTexto(oferta.anteriorFmt)}</del>
+         </div>`
+      : `<p class="precio">${formatearPrecio(p)}</p>`;
+
     const msgInicial = escaparTexto(textoWhatsAppProducto(p));
 
     cont.innerHTML = `
@@ -333,7 +345,7 @@ document.addEventListener("productosListos", async () => {
         <div class="titulo-con-favorito">
           <h2>${escaparTexto(p.nombre)}</h2>
         </div>
-        <p class="precio">${formatearPrecio(p)}</p>
+        ${htmlPrecioDetalle}
         <p id="estado-stock-producto" class="estado ${claseStock(p)}">${textoStock(p)}</p>
         <div class="descripcion-producto">${formatearDescripcionHTML(p.descripcion)}</div>
         ${htmlVariantes}
