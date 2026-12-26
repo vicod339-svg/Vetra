@@ -66,7 +66,7 @@ function pintarVistosRecientes(idActual, idsCategoriasActivas = []) {
       const precioTxt = typeof formatearPrecio === "function" ? formatearPrecio(item) : "";
       return `
         <a href="producto.html?id=${encodeURIComponent(item.id)}" class="tarjeta-producto" style="display:block;text-decoration:none;color:inherit;">
-          <img src="${esc(img)}" alt="${esc(item.nombre)}" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;">
+          <img src="${esc(img)}" alt="${esc(item.nombre)}" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;">
           <div style="margin-top:.5rem;font-weight:600;">${esc(item.nombre)}</div>
           ${precioTxt ? `<div style="font-size:.9rem;opacity:.85;">${esc(precioTxt)}</div>` : ""}
         </a>
@@ -75,6 +75,53 @@ function pintarVistosRecientes(idActual, idsCategoriasActivas = []) {
     .join("");
 
   seccion.style.display = "block";
+}
+
+function actualizarMetaProducto(prod) {
+  if (!prod) return;
+  const precioTxt = typeof formatearPrecio === "function" ? formatearPrecio(prod) : "";
+  const titulo = `${prod.nombre} — D&D Glow`;
+  const desc = `${prod.descripcion || "Disponible en D&D Glow"}${precioTxt ? ` · ${precioTxt}` : ""}`;
+  const img = (Array.isArray(prod.imgs) && prod.imgs[0]) || prod.imagen || "00Portada.jpg";
+
+  document.title = titulo;
+
+  const setMeta = (selector, attr, valor) => {
+    let el = document.querySelector(selector);
+    if (!el) {
+      el = document.createElement("meta");
+      const propMatch = selector.match(/property="([^"]+)"/);
+      const nameMatch = selector.match(/name="([^"]+)"/);
+      if (propMatch) el.setAttribute("property", propMatch[1]);
+      if (nameMatch) el.setAttribute("name", nameMatch[1]);
+      document.head.appendChild(el);
+    }
+    el.setAttribute(attr, valor);
+  };
+
+  setMeta('meta[name="description"]', "content", desc);
+  setMeta('meta[property="og:title"]', "content", titulo);
+  setMeta('meta[property="og:description"]', "content", desc);
+  setMeta('meta[property="og:image"]', "content", img);
+  setMeta('meta[property="og:url"]', "content", window.location.href);
+}
+
+function resolverImagenPorColor(prod, color) {
+  if (!prod || !color) return "";
+  const colorNorm = String(color).trim().toLowerCase();
+
+  if (prod.fotosPorColor && typeof prod.fotosPorColor === "object") {
+    for (const [clave, valor] of Object.entries(prod.fotosPorColor)) {
+      if (String(clave).trim().toLowerCase() === colorNorm) {
+        if (Array.isArray(valor) && valor[0]) return String(valor[0]);
+        if (typeof valor === "string" && valor.trim()) return valor.trim();
+      }
+    }
+  }
+
+  const imgs = Array.isArray(prod.imgs) ? prod.imgs : [];
+  const match = imgs.find((src) => String(src).toLowerCase().includes(colorNorm));
+  return match || "";
 }
 
 document.addEventListener("productosListos", async () => {
@@ -235,6 +282,7 @@ document.addEventListener("productosListos", async () => {
     pintarVistosRecientes(id, idsCategoriasActivas);
   } else {
     registrarVistoReciente(p.id);
+    actualizarMetaProducto(p);
     pintarVistosRecientes(p.id, idsCategoriasActivas);
 
     const combinaciones = Array.isArray(p.variantes?.combinaciones)
@@ -361,13 +409,38 @@ document.addEventListener("productosListos", async () => {
 
     const imgPrincipal = document.getElementById("img-principal");
     const miniaturas = document.querySelectorAll(".miniatura");
+    let indiceFotoActual = 0;
+
+    function seleccionarFotoPorSrc(src) {
+      if (!imgPrincipal || !src) return;
+      imgPrincipal.src = src;
+      const idx = imgs.findIndex((x) => String(x) === String(src));
+      if (idx >= 0) indiceFotoActual = idx;
+      miniaturas.forEach((m, i) => m.classList.toggle("activa", i === indiceFotoActual));
+    }
+
     miniaturas.forEach(mini => {
       mini.addEventListener("click", (e) => {
-        imgPrincipal.src = e.currentTarget.src;
-        miniaturas.forEach(m => m.classList.remove("activa"));
-        e.currentTarget.classList.add("activa");
+        const idx = Number(e.currentTarget.getAttribute("data-index")) || 0;
+        seleccionarFotoPorSrc(imgs[idx] || e.currentTarget.src);
       });
     });
+
+    if (imgPrincipal && imgs.length > 1) {
+      let touchStartX = 0;
+      imgPrincipal.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches?.[0]?.clientX || 0;
+      }, { passive: true });
+      imgPrincipal.addEventListener("touchend", (e) => {
+        const touchEndX = e.changedTouches?.[0]?.clientX || 0;
+        const delta = touchEndX - touchStartX;
+        if (Math.abs(delta) < 35) return;
+        const siguiente = delta < 0
+          ? (indiceFotoActual + 1) % imgs.length
+          : (indiceFotoActual - 1 + imgs.length) % imgs.length;
+        seleccionarFotoPorSrc(imgs[siguiente]);
+      }, { passive: true });
+    }
 
     const botonesCombo = document.querySelectorAll(".opcion-combo");
     const botonesOpcion = document.querySelectorAll(".opcion-btn:not(.opcion-combo)");
@@ -432,6 +505,9 @@ document.addEventListener("productosListos", async () => {
         tallaSeleccionada = combo.talla || "";
         colorSeleccionado = combo.color || "";
 
+        const fotoColor = resolverImagenPorColor(p, colorSeleccionado);
+        if (fotoColor) seleccionarFotoPorSrc(fotoColor);
+
         actualizarWhatsAppYResumen();
       });
     });
@@ -451,7 +527,11 @@ document.addEventListener("productosListos", async () => {
         el.classList.add("activo");
 
         if (tipo === "talla") tallaSeleccionada = valor;
-        if (tipo === "color") colorSeleccionado = valor;
+        if (tipo === "color") {
+          colorSeleccionado = valor;
+          const fotoColor = resolverImagenPorColor(p, colorSeleccionado);
+          if (fotoColor) seleccionarFotoPorSrc(fotoColor);
+        }
 
         actualizarWhatsAppYResumen();
       });
