@@ -33,8 +33,16 @@ function renderDestacados() {
   const cont = document.getElementById("destacados");
   if (!cont || !Array.isArray(productos)) return;
 
-  const lista = productos.filter((p) => p.destacado);
-  const base = lista.length ? lista.slice(0, 6) : productos.slice(0, 6);
+  const marcados = productos.filter((p) => p && Boolean(p.destacado));
+  const disponibles = productos.filter(
+    (p) => p && p.disponible !== false && Number(p.stock) > 0
+  );
+  const base = (marcados.length ? marcados : disponibles).slice(0, 6);
+
+  if (!base.length) {
+    cont.innerHTML = `<p class="sin-resultados">Pronto añadiremos productos destacados.</p>`;
+    return;
+  }
 
   cont.innerHTML = base.map((p) => {
     const badgeTexto = p.badge || p.etiqueta || "";
@@ -45,7 +53,7 @@ function renderDestacados() {
       : `Hola, me interesa: ${p.nombre}`;
 
     return `
-      <article class="card-producto">
+      <article class="card-producto" data-producto-id="${escapeAtributoHTML(p.id)}">
         <a href="producto.html?id=${encodeURIComponent(p.id)}">
           ${badgeTexto ? `<span class="etiqueta ${escapeAtributoHTML(badgeSlug)}">${escapeAtributoHTML(badgeTexto)}</span>` : ""}
           ${imgSrc ? `<img src="${escapeAtributoHTML(imgSrc)}" alt="${escapeAtributoHTML(p.nombre)}" loading="lazy">` : `<div class="sin-foto">Sin imagen</div>`}
