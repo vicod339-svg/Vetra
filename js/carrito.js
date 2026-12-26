@@ -691,6 +691,23 @@
     if (wrap) wrap.style.display = "none";
   }
 
+  function resincronizarDesdeAlmacenamiento() {
+    carrito = cargarCarrito();
+    notaEntrega = cargarNota();
+    try {
+      zonaSeleccionadaId = localStorage.getItem(ZONA_STORAGE_KEY) || zonaSeleccionadaId;
+    } catch (_) {}
+    sincronizarCarritoConCatalogo();
+    asegurarBotonFlotante();
+    inyectarBotonesEnTarjetas();
+    actualizarBadges();
+
+    const wrap = document.getElementById("dnd-carrito-drawer");
+    if (wrap && wrap.style.display === "flex") {
+      renderizarDrawer();
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     asegurarBotonFlotante();
     inyectarBotonesEnTarjetas();
@@ -706,6 +723,30 @@
     const wrap = document.getElementById("dnd-carrito-drawer");
     if (wrap && wrap.style.display === "flex") {
       renderizarDrawer();
+    }
+  });
+
+  window.addEventListener("pageshow", (event) => {
+    resincronizarDesdeAlmacenamiento();
+    if (event.persisted) {
+      cargarMensajeria();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      resincronizarDesdeAlmacenamiento();
+    }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (
+      event.key === STORAGE_KEY_CARRITO ||
+      event.key === STORAGE_KEY_NOTA ||
+      event.key === ZONA_STORAGE_KEY ||
+      event.key === MENSAJERIA_CACHE_KEY
+    ) {
+      resincronizarDesdeAlmacenamiento();
     }
   });
 
