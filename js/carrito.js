@@ -235,6 +235,13 @@
     ].join("::");
   }
 
+  function obtenerCantidadEnCarritoPorId(id) {
+    return carrito.reduce((sum, it) => {
+      if (String(it.id) !== String(id)) return sum;
+      return sum + (Number(it.cantidad) || 1);
+    }, 0);
+  }
+
   function mostrarToast(texto) {
     let toast = document.querySelector(".dnd-carrito-toast");
     if (!toast) {
@@ -471,12 +478,25 @@
     }
   }
 
+  function actualizarContadoresTarjetas() {
+    document.querySelectorAll(".card-producto").forEach((card) => {
+      const id = card.getAttribute("data-producto-id");
+      const btn = card.querySelector(".dnd-btn-add-card");
+      if (!id || !btn) return;
+
+      const cant = obtenerCantidadEnCarritoPorId(id);
+      btn.textContent = cant > 0 ? `🛒 En carrito (${cant})` : "🛒 Añadir al carrito";
+      btn.classList.toggle("tiene-cantidad", cant > 0);
+    });
+  }
+
   function actualizarBadges() {
     const total = carrito.reduce((s, it) => s + (Number(it.cantidad) || 1), 0);
     document.querySelectorAll("[data-carrito-contador]").forEach((el) => {
       el.textContent = String(total);
       el.style.display = total > 0 ? "inline-flex" : "none";
     });
+    actualizarContadoresTarjetas();
   }
 
   function asegurarBotonFlotante() {
@@ -505,10 +525,12 @@
       const prod = fuente.find((p) => String(p.id) === String(id));
       if (!prod || prod.disponible === false || Number(prod.stock) <= 0) return;
 
+      const cant = obtenerCantidadEnCarritoPorId(id);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "dnd-btn-add-card";
-      btn.textContent = "🛒 Añadir al carrito";
+      btn.classList.toggle("tiene-cantidad", cant > 0);
+      btn.textContent = cant > 0 ? `🛒 En carrito (${cant})` : "🛒 Añadir al carrito";
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -525,6 +547,7 @@
     if (observerTarjetas || !document.body || typeof MutationObserver === "undefined") return;
     observerTarjetas = new MutationObserver(() => {
       inyectarBotonesEnTarjetas();
+      actualizarContadoresTarjetas();
     });
     observerTarjetas.observe(document.body, { childList: true, subtree: true });
   }
@@ -572,7 +595,6 @@
     }
 
     const t = calcularTotales();
-    const resumenTexto = construirResumenPedido();
 
     const itemsHtml = carrito
       .map((it, idx) => {
