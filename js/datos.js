@@ -181,7 +181,7 @@ function abrirSelectorWhatsApp(mensaje = "Hola, quiero más información") {
   const modal = document.createElement("div");
   modal.id = "modal-wa-selector";
   modal.style.cssText =
-    "position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:1rem;";
+    "position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10050;padding:1rem;";
 
   const linksHtml = WHATSAPP_NUMEROS.map(
     (w) =>
@@ -229,3 +229,7 @@ function claseStock(p) {
   if (p.stock <= 5) return "poco-stock";
   return "disponible";
 }
+
+window.WHATSAPP_NUMEROS = WHATSAPP_NUMEROS;
+window.construirUrlWhatsApp = construirUrlWhatsApp;
+window.abrirSelectorWhatsApp = abrirSelectorWhatsApp;
