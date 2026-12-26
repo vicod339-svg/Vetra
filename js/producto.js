@@ -1,3 +1,82 @@
+const VISTOS_STORAGE_KEY = "dndGlowVistosV1";
+const MAX_VISTOS_GUARDADOS = 6;
+const MAX_VISTOS_MOSTRAR = 4;
+
+function leerVistosIds() {
+  try {
+    const raw = localStorage.getItem(VISTOS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(String).filter(Boolean) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function registrarVistoReciente(idProducto) {
+  const id = String(idProducto ?? "").trim();
+  if (!id) return;
+
+  const actual = leerVistosIds();
+  const siguiente = [id, ...actual.filter((x) => x !== id)].slice(0, MAX_VISTOS_GUARDADOS);
+
+  try {
+    localStorage.setItem(VISTOS_STORAGE_KEY, JSON.stringify(siguiente));
+  } catch (_) {}
+}
+
+function pintarVistosRecientes(idActual, idsCategoriasActivas = []) {
+  const seccion = document.getElementById("vistos-recientemente");
+  const grid = document.getElementById("grid-vistos-recientemente");
+  if (!seccion || !grid || !Array.isArray(productos) || !productos.length) return;
+
+  const actualStr = String(idActual ?? "");
+  const ids = leerVistosIds();
+
+  const recientes = ids
+    .filter((id) => id !== actualStr)
+    .map((id) => productos.find((item) => String(item.id) === id))
+    .filter((item) => {
+      if (!item) return false;
+      if (idsCategoriasActivas.length && !idsCategoriasActivas.includes(item.categoria)) return false;
+      return true;
+    })
+    .slice(0, MAX_VISTOS_MOSTRAR);
+
+  if (!recientes.length) {
+    seccion.style.display = "none";
+    grid.innerHTML = "";
+    return;
+  }
+
+  const esc = (txt) =>
+    typeof escapeAtributoHTML === "function"
+      ? escapeAtributoHTML(String(txt ?? ""))
+      : String(txt ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+
+  grid.innerHTML = recientes
+    .map((item) => {
+      const img =
+        (Array.isArray(item.imgs) && item.imgs[0]) ||
+        item.imagen ||
+        "00Portada.jpg";
+      const precioTxt = typeof formatearPrecio === "function" ? formatearPrecio(item) : "";
+      return `
+        <a href="producto.html?id=${encodeURIComponent(item.id)}" class="tarjeta-producto" style="display:block;text-decoration:none;color:inherit;">
+          <img src="${esc(img)}" alt="${esc(item.nombre)}" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;">
+          <div style="margin-top:.5rem;font-weight:600;">${esc(item.nombre)}</div>
+          ${precioTxt ? `<div style="font-size:.9rem;opacity:.85;">${esc(precioTxt)}</div>` : ""}
+        </a>
+      `;
+    })
+    .join("");
+
+  seccion.style.display = "block";
+}
+
 document.addEventListener("productosListos", async () => {
   const id = parseInt(new URLSearchParams(location.search).get("id"), 10);
   const p = productos.find(x => Number(x.id) === id);
@@ -153,7 +232,11 @@ document.addEventListener("productosListos", async () => {
 
   if (!esValido) {
     cont.innerHTML = "<p style='padding:3rem;text-align:center;font-size:1.2rem;'>Producto no encontrado o ya no está disponible.</p>";
+    pintarVistosRecientes(id, idsCategoriasActivas);
   } else {
+    registrarVistoReciente(p.id);
+    pintarVistosRecientes(p.id, idsCategoriasActivas);
+
     const combinaciones = Array.isArray(p.variantes?.combinaciones)
       ? p.variantes.combinaciones
       : [];
