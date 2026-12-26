@@ -22,6 +22,8 @@ let categorias = [
 ];
 
 let productos = [];
+window.categorias = categorias;
+window.productos = productos;
 
 function normalizarLista(data, fallback = []) {
   if (!data) return fallback;
@@ -101,6 +103,8 @@ async function cargarConfigSitio() {
 function aplicarCatalogo(data) {
   categorias = normalizarLista(data?.categorias, categorias);
   productos = normalizarLista(data?.productos, []);
+  window.categorias = categorias;
+  window.productos = productos;
   document.dispatchEvent(new Event("productosListos"));
 }
 
@@ -123,6 +127,8 @@ async function cargarDatos() {
   } catch (err) {
     console.error("No se pudo cargar data/catalogo.json:", err);
     if (!cacheLocal) {
+      window.categorias = categorias;
+      window.productos = productos;
       document.dispatchEvent(new Event("productosListos"));
     }
   }
