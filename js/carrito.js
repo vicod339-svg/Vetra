@@ -533,11 +533,9 @@
     });
 
     footCont.querySelector("#dnd-enviar-wa").addEventListener("click", () => {
-      const itemsActuales = leerCarrito();
-      const msg = armarMensajePedido(itemsActuales, calcularTotales(itemsActuales));
-      cerrarPanelCarrito();
-      if (typeof window.abrirSelectorWhatsApp === "function") {
-        window.abrirSelectorWhatsApp(msg);
+      const msg = armarMensajePedido(items, calcularTotales(items));
+      if (typeof abrirSelectorWhatsApp === "function") {
+        abrirSelectorWhatsApp(msg);
       } else if (typeof WHATSAPP !== "undefined") {
         window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       }
@@ -702,7 +700,6 @@
     cerrar: cerrarPanelCarrito,
     vaciar: vaciarCarrito,
     items: leerCarrito,
-    obtenerItems: leerCarrito,
     recargarMensajeria: () => cargarMensajeriaRemota(true)
   };
 })();
