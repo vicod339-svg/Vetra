@@ -24,11 +24,6 @@
       "id": "manicura",
       "nombre": "Manicura",
       "icono": "💅"
-    },
-    {
-      "id": "ropareciclada",
-      "nombre": "Ropa Reciclada",
-      "icono": "♻️"
     }
   ],
   "productos": [
