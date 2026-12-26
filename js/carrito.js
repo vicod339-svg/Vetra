@@ -6,15 +6,30 @@
   const MENSAJERIA_JSON_URL = "data/mensajeria.json";
 
   const ZONAS_FALLBACK = [
-    { id: "habana-centro", nombre: "La Habana (Zonas céntricas)", precio: 5, moneda: "USD", tiempo: "24-48h" },
-    { id: "habana-periferia", nombre: "La Habana (Zonas alejadas)", precio: 8, moneda: "USD", tiempo: "24-72h" },
-    { id: "artemisa", nombre: "Artemisa (Cabecera y alrededores)", precio: 10, moneda: "USD", tiempo: "48-72h" },
-    { id: "recogida", nombre: "Coordinar recogida / punto medio", precio: 0, moneda: "USD", tiempo: "A convenir" }
+    { id: "la-lisa", lugar: "La Lisa", precio: 2000, moneda: "CUP", activo: true },
+    { id: "marianao", lugar: "Marianao", precio: 2500, moneda: "CUP", activo: true },
+    { id: "bauta", lugar: "Bauta", precio: 2500, moneda: "CUP", activo: true },
+    { id: "playa", lugar: "Playa", precio: 3000, moneda: "CUP", activo: true },
+    { id: "cerro", lugar: "Cerro", precio: 3000, moneda: "CUP", activo: true },
+    { id: "san-miguel", lugar: "San Miguel", precio: 3000, moneda: "CUP", activo: true },
+    { id: "santa-fe", lugar: "Santa Fe", precio: 3000, moneda: "CUP", activo: true },
+    { id: "caimito", lugar: "Caimito", precio: 3000, moneda: "CUP", activo: true },
+    { id: "vedado", lugar: "Vedado", precio: 3500, moneda: "CUP", activo: true },
+    { id: "nuevo-vedado", lugar: "Nuevo Vedado", precio: 3500, moneda: "CUP", activo: true },
+    { id: "centro-habana", lugar: "Centro Habana", precio: 3500, moneda: "CUP", activo: true },
+    { id: "habana-vieja", lugar: "Habana Vieja", precio: 3500, moneda: "CUP", activo: true },
+    { id: "boyeros", lugar: "Boyeros", precio: 3500, moneda: "CUP", activo: true },
+    { id: "arroyo-naranjo", lugar: "Arroyo Naranjo", precio: 3500, moneda: "CUP", activo: true },
+    { id: "10-de-octubre", lugar: "10 de Octubre", precio: 3500, moneda: "CUP", activo: true },
+    { id: "regla", lugar: "Regla", precio: 4000, moneda: "CUP", activo: true },
+    { id: "guanabacoa", lugar: "Guanabacoa", precio: 4000, moneda: "CUP", activo: true },
+    { id: "cotorro", lugar: "Cotorro", precio: 4000, moneda: "CUP", activo: true },
+    { id: "alamar", lugar: "Alamar", precio: 4500, moneda: "CUP", activo: true }
   ];
 
   let estadoMensajeria = {
     activa: true,
-    moneda: "USD",
+    moneda: "CUP",
     notaGeneral: "Envíos a casi todos los lugares de La Habana y Artemisa. Pago al recibir.",
     zonas: ZONAS_FALLBACK
   };
@@ -64,18 +79,24 @@
   }
 
   function normalizarMoneda(moneda) {
-    return String(moneda || "USD").toUpperCase() === "CUP" ? "CUP" : "USD";
+    return String(moneda || "CUP").toUpperCase() === "USD" ? "USD" : "CUP";
   }
 
-  function formatearMonto(monto, moneda = "USD") {
+  function formatearMonto(monto, moneda = "CUP") {
     const n = Number(monto);
     const val = Number.isFinite(n) ? n.toFixed(2) : "0.00";
-    return normalizarMoneda(moneda) === "CUP" ? `$${val} CUP` : `$${val} USD`;
+    return normalizarMoneda(moneda) === "USD" ? `$${val} USD` : `$${val} CUP`;
   }
 
   function buscarProductoCatalogo(id) {
     if (!Array.isArray(window.productos)) return null;
     return window.productos.find((p) => String(p.id) === String(id)) || null;
+  }
+
+  function obtenerImagenProducto(prod) {
+    if (Array.isArray(prod?.imgs) && prod.imgs[0]) return prod.imgs[0];
+    if (Array.isArray(prod?.imagenes) && prod.imagenes[0]) return prod.imagenes[0];
+    return prod?.imagen || prod?.foto || prod?.img || "00Portada.jpg";
   }
 
   function obtenerStockMaximo(item) {
@@ -126,36 +147,39 @@
         nombre: prod.nombre || item.nombre,
         precio: Number.isFinite(precioActual) ? precioActual : item.precio,
         moneda: monedaActual,
-        imagen: prod.imagen || item.imagen,
+        imagen: obtenerImagenProducto(prod) || item.imagen,
         stockMax: maxStock,
         cantidad: cantidadAjustada
       });
       return acc;
     }, []);
 
-    if (avisos.length) {
-      ultimoAvisoStock = avisos.join(" ");
-    }
-    if (cambio) {
-      guardarCarrito();
-    }
+    if (avisos.length) ultimoAvisoStock = avisos.join(" ");
+    if (cambio) guardarCarrito();
   }
 
   function normalizarMensajeria(raw) {
-    const zonasRaw = Array.isArray(raw?.zonas) ? raw.zonas : ZONAS_FALLBACK;
-    const zonas = zonasRaw
-      .filter((z) => z && z.activa !== false)
+    const listaRaw = Array.isArray(raw?.mensajeria)
+      ? raw.mensajeria
+      : Array.isArray(raw?.zonas)
+      ? raw.zonas
+      : Array.isArray(raw)
+      ? raw
+      : [];
+
+    const zonas = listaRaw
+      .filter((z) => z && z.activo !== false && z.activa !== false && String(z.lugar || z.nombre || z.zona || "").trim())
       .map((z, idx) => ({
         id: String(z.id || `zona-${idx}`),
-        nombre: String(z.nombre || "Zona de entrega"),
-        precio: Number.isFinite(Number(z.precio)) ? Number(z.precio) : 0,
-        moneda: normalizarMoneda(z.moneda || raw?.moneda || "USD"),
-        tiempo: String(z.tiempo || "")
+        lugar: String(z.lugar || z.nombre || z.zona).trim(),
+        precio: Number.isFinite(Number(z.precio ?? z.tarifa)) ? Number(z.precio ?? z.tarifa) : 0,
+        moneda: normalizarMoneda(z.moneda || raw?.moneda || "CUP"),
+        activo: true
       }));
 
     return {
       activa: raw?.activa !== false,
-      moneda: normalizarMoneda(raw?.moneda || "USD"),
+      moneda: normalizarMoneda(raw?.moneda || "CUP"),
       notaGeneral: String(raw?.notaGeneral || "Envíos a casi todos los lugares de La Habana y Artemisa. Pago al recibir."),
       zonas: zonas.length ? zonas : ZONAS_FALLBACK
     };
@@ -165,16 +189,19 @@
     try {
       const cache = localStorage.getItem(MENSAJERIA_CACHE_KEY);
       if (cache) {
-        estadoMensajeria = normalizarMensajeria(JSON.parse(cache));
+        const parsedCache = JSON.parse(cache);
+        const normCache = normalizarMensajeria(parsedCache);
+        if (normCache.zonas.length) estadoMensajeria = normCache;
       }
     } catch (_) {}
 
     try {
-      const resp = await fetch(MENSAJERIA_JSON_URL, { cache: "no-store" });
+      const resp = await fetch(`${MENSAJERIA_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
-      estadoMensajeria = normalizarMensajeria(data);
-      localStorage.setItem(MENSAJERIA_CACHE_KEY, JSON.stringify(estadoMensajeria));
+      const norm = normalizarMensajeria(data);
+      estadoMensajeria = norm;
+      localStorage.setItem(MENSAJERIA_CACHE_KEY, JSON.stringify({ mensajeria: norm.zonas }));
       renderizarDrawer();
     } catch (_) {}
   }
@@ -182,7 +209,7 @@
   function obtenerZonaActiva() {
     if (!estadoMensajeria.activa || !estadoMensajeria.zonas.length) return null;
     return (
-      estadoMensajeria.zonas.find((z) => z.id === zonaSeleccionadaId) ||
+      estadoMensajeria.zonas.find((z) => String(z.id) === String(zonaSeleccionadaId)) ||
       estadoMensajeria.zonas[0]
     );
   }
@@ -201,7 +228,9 @@
     const prodCatalogo = buscarProductoCatalogo(producto.id) || producto;
     const stockDisp = Number.isFinite(Number(extra.stockMax))
       ? Number(extra.stockMax)
-      : (Number.isFinite(Number(prodCatalogo.stock)) ? Number(prodCatalogo.stock) : Infinity);
+      : Number.isFinite(Number(prodCatalogo.stock))
+      ? Number(prodCatalogo.stock)
+      : Infinity;
 
     if (prodCatalogo.disponible === false || stockDisp <= 0) {
       ultimoAvisoStock = `"${producto.nombre}" está agotado.`;
@@ -215,7 +244,7 @@
       nombre: producto.nombre,
       precio: Number(producto.precio) || 0,
       moneda: normalizarMoneda(producto.moneda),
-      imagen: producto.imagen || "00Portada.jpg",
+      imagen: obtenerImagenProducto(prodCatalogo) || producto.imagen || "00Portada.jpg",
       talla: extra.talla || "",
       color: extra.color || "",
       variante: extra.variante || "",
@@ -235,11 +264,9 @@
     }
 
     const sumar = Number.isFinite(stockDisp) ? Math.min(cantSolicitada, cupoRestante) : cantSolicitada;
-    if (sumar < cantSolicitada) {
-      ultimoAvisoStock = `Solo quedan ${stockDisp} ud. de "${producto.nombre}". Se agregaron ${sumar}.`;
-    } else {
-      ultimoAvisoStock = "";
-    }
+    ultimoAvisoStock = sumar < cantSolicitada
+      ? `Solo quedan ${stockDisp} ud. de "${producto.nombre}". Se agregaron ${sumar}.`
+      : "";
 
     if (existente) {
       existente.cantidad += sumar;
@@ -309,8 +336,9 @@
 
     const monedasProductos = Object.keys(subtotales);
     const hayMezclaProductos = monedasProductos.length > 1;
-    const hayMezclaConEnvio =
-      Boolean(envio && envio.monto > 0 && monedasProductos.length === 1 && monedasProductos[0] !== envio.moneda);
+    const hayMezclaConEnvio = Boolean(
+      envio && envio.monto > 0 && monedasProductos.length === 1 && monedasProductos[0] !== envio.moneda
+    );
 
     return {
       totalUnidades,
@@ -325,10 +353,7 @@
 
   function construirResumenPedido() {
     const t = calcularTotales();
-    const lineas = [
-      "Hola, quiero hacer este pedido en D&D Glow:",
-      ""
-    ];
+    const lineas = ["Hola, quiero hacer este pedido en D&D Glow:", ""];
 
     carrito.forEach((it, idx) => {
       const detalles = [it.talla && `Talla: ${it.talla}`, it.color && `Color: ${it.color}`, it.variante]
@@ -344,11 +369,11 @@
     const subTexto = Object.entries(t.subtotales)
       .map(([mon, val]) => formatearMonto(val, mon))
       .join(" + ");
-    lineas.push(`Subtotal: ${subTexto || "$0.00 USD"}`);
+    lineas.push(`Subtotal: ${subTexto || "$0.00 CUP"}`);
 
     if (t.envio) {
       lineas.push(
-        `Mensajería: ${t.envio.zona.nombre} (${t.envio.monto > 0 ? formatearMonto(t.envio.monto, t.envio.moneda) : "A convenir"})`
+        `Mensajería: ${t.envio.zona.lugar} (${t.envio.monto > 0 ? formatearMonto(t.envio.monto, t.envio.moneda) : "Gratis"})`
       );
     }
 
@@ -393,6 +418,45 @@
     document.querySelectorAll("[data-carrito-contador]").forEach((el) => {
       el.textContent = String(total);
       el.style.display = total > 0 ? "inline-flex" : "none";
+    });
+  }
+
+  function asegurarBotonFlotante() {
+    let btn = document.querySelector(".dnd-carrito-btn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dnd-carrito-btn";
+      btn.setAttribute("aria-label", "Abrir carrito");
+      btn.innerHTML = `🛒<span class="dnd-carrito-badge" data-carrito-contador style="display:none">0</span>`;
+      btn.addEventListener("click", abrir);
+      document.body.appendChild(btn);
+    }
+    btn.style.display = "flex";
+    actualizarBadges();
+  }
+
+  function inyectarBotonesEnTarjetas() {
+    const lista = Array.isArray(window.productos) ? window.productos : [];
+    document.querySelectorAll(".card-producto").forEach((card) => {
+      if (card.querySelector(".dnd-btn-add-card")) return;
+      const id = card.getAttribute("data-producto-id");
+      const prod = lista.find((p) => String(p.id) === String(id));
+      if (!prod || prod.disponible === false || Number(prod.stock) <= 0) return;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dnd-btn-add-card";
+      btn.textContent = "🛒 Añadir al carrito";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        agregar(prod, 1);
+      });
+
+      const btnWa = card.querySelector(".btn-wa");
+      if (btnWa) card.insertBefore(btn, btnWa);
+      else card.appendChild(btn);
     });
   }
 
@@ -471,9 +535,9 @@
 
     const zonasOptions = estadoMensajeria.zonas
       .map((z) => {
-        const selected = t.envio && t.envio.zona.id === z.id ? "selected" : "";
-        const precioTxt = z.precio > 0 ? formatearMonto(z.precio, z.moneda) : "A convenir";
-        return `<option value="${escapeHtml(z.id)}" ${selected}>${escapeHtml(z.nombre)} — ${precioTxt}</option>`;
+        const selected = t.envio && String(t.envio.zona.id) === String(z.id) ? "selected" : "";
+        const precioTxt = z.precio > 0 ? formatearMonto(z.precio, z.moneda) : "Gratis";
+        return `<option value="${escapeHtml(z.id)}" ${selected}>${escapeHtml(z.lugar)} — ${precioTxt}</option>`;
       })
       .join("");
 
@@ -590,11 +654,14 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    actualizarBadges();
+    asegurarBotonFlotante();
+    inyectarBotonesEnTarjetas();
     cargarMensajeria();
   });
 
   document.addEventListener("productosListos", () => {
+    asegurarBotonFlotante();
+    inyectarBotonesEnTarjetas();
     sincronizarCarritoConCatalogo();
     actualizarBadges();
     const wrap = document.getElementById("dnd-carrito-drawer");
