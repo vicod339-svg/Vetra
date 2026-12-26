@@ -48,7 +48,8 @@
             "stock": 45
           }
         ]
-      }
+      },
+      "destacado": true
     },
     {
       "id": 1798240063723,
@@ -71,7 +72,8 @@
             "stock": 1
           }
         ]
-      }
+      },
+      "destacado": true
     },
     {
       "id": 1797941523969,
@@ -86,7 +88,8 @@
         "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img_20261226_101038.jpg"
       ],
       "descripcion": "🌟 ¿Por qué te encantará?\n🌸 Agua de Rosas: Hidrata y calma la piel.\n🌿 Extracto de Cúrcuma: Ilumina y unifica el tono.\n💧 Ácido Kójico: Ayuda a disminuir manchas y aclarar la piel.\n✨ Cepillo Aplicador de Silicona: Masajea y exfolia suavemente mientras limpias.",
-      "variantes": null
+      "variantes": null,
+      "destacado": true
     },
     {
       "id": 1797949226095,
@@ -116,7 +119,8 @@
         "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299969436.jpg"
       ],
       "descripcion": "Set de 15 piezas\nSe vende por unidad",
-      "variantes": null
+      "variantes": null,
+      "destacado": true
     },
     {
       "id": 1797949498303,
@@ -282,7 +286,8 @@
         "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299588584.jpg"
       ],
       "descripcion": "Kit de Pedicura",
-      "variantes": null
+      "variantes": null,
+      "destacado": true
     },
     {
       "id": 1797953933930,
@@ -342,7 +347,8 @@
         "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798238242127.jpg"
       ],
       "descripcion": "Parches de estrella para acné",
-      "variantes": null
+      "variantes": null,
+      "destacado": true
     },
     {
       "id": 1797954347467,
@@ -490,7 +496,8 @@
         "tallas": [
           "34 B"
         ]
-      }
+      },
+      "destacado": false
     },
     {
       "id": 1798236827628,
@@ -509,7 +516,8 @@
         "tallas": [
           "M"
         ]
-      }
+      },
+      "destacado": true
     },
     {
       "id": 1798239632733,
