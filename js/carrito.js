@@ -38,6 +38,7 @@
   let notaEntrega = cargarNota();
   let zonaSeleccionadaId = localStorage.getItem(ZONA_STORAGE_KEY) || "";
   let ultimoAvisoStock = "";
+  let observerTarjetas = null;
 
   function cargarCarrito() {
     try {
@@ -89,8 +90,11 @@
   }
 
   function buscarProductoCatalogo(id) {
-    if (!Array.isArray(window.productos)) return null;
-    return window.productos.find((p) => String(p.id) === String(id)) || null;
+    const fuente = Array.isArray(window.productos)
+      ? window.productos
+      : (typeof productos !== "undefined" && Array.isArray(productos) ? productos : null);
+    if (!fuente) return null;
+    return fuente.find((p) => String(p.id) === String(id)) || null;
   }
 
   function obtenerImagenProducto(prod) {
@@ -115,7 +119,11 @@
   }
 
   function sincronizarCarritoConCatalogo() {
-    if (!Array.isArray(window.productos) || !window.productos.length || !carrito.length) return;
+    const fuente = Array.isArray(window.productos)
+      ? window.productos
+      : (typeof productos !== "undefined" && Array.isArray(productos) ? productos : null);
+    if (!fuente || !fuente.length || !carrito.length) return;
+
     let cambio = false;
     const avisos = [];
 
@@ -189,8 +197,7 @@
     try {
       const cache = localStorage.getItem(MENSAJERIA_CACHE_KEY);
       if (cache) {
-        const parsedCache = JSON.parse(cache);
-        const normCache = normalizarMensajeria(parsedCache);
+        const normCache = normalizarMensajeria(JSON.parse(cache));
         if (normCache.zonas.length) estadoMensajeria = normCache;
       }
     } catch (_) {}
@@ -201,8 +208,13 @@
       const data = await resp.json();
       const norm = normalizarMensajeria(data);
       estadoMensajeria = norm;
-      localStorage.setItem(MENSAJERIA_CACHE_KEY, JSON.stringify({ mensajeria: norm.zonas }));
-      renderizarDrawer();
+      try {
+        localStorage.setItem(MENSAJERIA_CACHE_KEY, JSON.stringify({ mensajeria: norm.zonas }));
+      } catch (_) {}
+      const wrap = document.getElementById("dnd-carrito-drawer");
+      if (wrap && wrap.style.display === "flex") {
+        renderizarDrawer();
+      }
     } catch (_) {}
   }
 
@@ -221,6 +233,19 @@
       item.color || "",
       item.variante || ""
     ].join("::");
+  }
+
+  function mostrarToast(texto) {
+    let toast = document.querySelector(".dnd-carrito-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "dnd-carrito-toast";
+      document.body.appendChild(toast);
+    }
+    toast.textContent = texto;
+    toast.classList.add("visible");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove("visible"), 1800);
   }
 
   function agregar(producto, cantidad = 1, extra = {}) {
@@ -260,6 +285,7 @@
       ultimoAvisoStock = `Ya tienes el máximo disponible (${stockDisp}) de "${producto.nombre}" en el carrito.`;
       actualizarBadges();
       renderizarDrawer();
+      mostrarToast(ultimoAvisoStock);
       return false;
     }
 
@@ -278,6 +304,7 @@
     guardarCarrito();
     actualizarBadges();
     renderizarDrawer();
+    mostrarToast(`Añadido: ${producto.nombre}`);
     return true;
   }
 
@@ -437,11 +464,14 @@
   }
 
   function inyectarBotonesEnTarjetas() {
-    const lista = Array.isArray(window.productos) ? window.productos : [];
+    const fuente = Array.isArray(window.productos)
+      ? window.productos
+      : (typeof productos !== "undefined" && Array.isArray(productos) ? productos : []);
+
     document.querySelectorAll(".card-producto").forEach((card) => {
       if (card.querySelector(".dnd-btn-add-card")) return;
       const id = card.getAttribute("data-producto-id");
-      const prod = lista.find((p) => String(p.id) === String(id));
+      const prod = fuente.find((p) => String(p.id) === String(id));
       if (!prod || prod.disponible === false || Number(prod.stock) <= 0) return;
 
       const btn = document.createElement("button");
@@ -458,6 +488,14 @@
       if (btnWa) card.insertBefore(btn, btnWa);
       else card.appendChild(btn);
     });
+  }
+
+  function observarTarjetas() {
+    if (observerTarjetas || !document.body || typeof MutationObserver === "undefined") return;
+    observerTarjetas = new MutationObserver(() => {
+      inyectarBotonesEnTarjetas();
+    });
+    observerTarjetas.observe(document.body, { childList: true, subtree: true });
   }
 
   function asegurarDrawer() {
@@ -656,6 +694,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     asegurarBotonFlotante();
     inyectarBotonesEnTarjetas();
+    observarTarjetas();
     cargarMensajeria();
   });
 
