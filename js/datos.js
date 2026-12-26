@@ -141,6 +141,20 @@ function formatearPrecio(p) {
   return p.moneda === "CUP" ? `$${texto} CUP` : `$${texto} USD`;
 }
 
+function obtenerInfoOferta(p) {
+  const precio = Number(p?.precio);
+  const anterior = Number(p?.precioAnterior);
+  if (!Number.isFinite(precio) || !Number.isFinite(anterior) || anterior <= precio) {
+    return { enOferta: false, anteriorFmt: "", porcentaje: 0 };
+  }
+  const moneda = p?.moneda === "CUP" ? "CUP" : "USD";
+  return {
+    enOferta: true,
+    anteriorFmt: `$${anterior.toFixed(2)} ${moneda}`,
+    porcentaje: Math.round(((anterior - precio) / anterior) * 100)
+  };
+}
+
 function construirUrlWhatsApp(numero, mensaje) {
   return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
 }
