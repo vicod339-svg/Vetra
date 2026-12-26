@@ -90,7 +90,7 @@
     },
     {
       "id": 1797949226095,
-      "nombre": "Set de Anillos",
+      "nombre": "Set de Anillos 1",
       "precio": 350,
       "moneda": "CUP",
       "categoria": "prendas",
@@ -98,14 +98,14 @@
       "badge": "PRECIO ESPECIAL",
       "disponible": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/anillos-1.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299825850.jpg"
       ],
-      "descripcion": "Set completo · (se vende por unidad)",
+      "descripcion": "Se vende por unidad",
       "variantes": null
     },
     {
       "id": 1797949383095,
-      "nombre": "Set de Anillos",
+      "nombre": "Set de Anillos 2",
       "precio": 400,
       "moneda": "CUP",
       "categoria": "prendas",
@@ -113,7 +113,7 @@
       "badge": "PRECIO ESPECIAL",
       "disponible": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/anillos-2.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299969436.jpg"
       ],
       "descripcion": "Set de 15 piezas\nSe vende por unidad",
       "variantes": null
@@ -128,7 +128,7 @@
       "badge": "",
       "disponible": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/aretes-1.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299709489.jpg"
       ],
       "descripcion": "Diseños variados\nLigeros y cómodos\nAcabado brillante",
       "variantes": null
@@ -278,7 +278,7 @@
       "badge": "PRECIO ESPECIAL",
       "disponible": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/kit-pedicura-e-1.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299588584.jpg"
       ],
       "descripcion": "Kit de Pedicura",
       "variantes": null
