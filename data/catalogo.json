@@ -299,9 +299,11 @@
       "stock": 99,
       "badge": "PRECIO ESPECIAL",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img_20261226_104428.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img_20261226_104428.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Máscara Facial de Terapia LED",
       "variantes": null
     },
@@ -314,9 +316,11 @@
       "stock": 99,
       "badge": "OFERTA ESPECIAL",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798293704149.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798293704149.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Mega Kit de Belleza y SPA",
       "variantes": null
     },
@@ -329,12 +333,13 @@
       "stock": 99,
       "badge": "OFERTA EXCLUSIVA",
       "disponible": true,
+      "destacado": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798238242127.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798238242127.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Parches de estrella para acné",
-      "variantes": null,
-      "destacado": true
+      "variantes": null
     },
     {
       "id": 1797954347467,
@@ -345,9 +350,11 @@
       "stock": 99,
       "badge": "",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236915291.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236915291.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Saya",
       "variantes": {
         "tallas": [
@@ -369,9 +376,11 @@
       "stock": 99,
       "badge": "",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798297859811.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798297859811.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Vestido",
       "variantes": {
         "tallas": [
@@ -391,9 +400,11 @@
       "stock": 99,
       "badge": "OFERTA",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/mini-bolas-de-maquillaje-1.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/mini-bolas-de-maquillaje-1.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "​Características:\n​-Diseño de gota con banda para ajuste en el dedo  \n-​Ideal para aplicar corrector, polvos y sellar ojeras  \n​-Textura ultra suave y aterciopelada de alta precisión  \n​-Tamaño mini portátil, perfecto para retoques rápidos  \n-​Lavables, reutilizables y de acabado natural",
       "variantes": null
     },
@@ -406,9 +417,11 @@
       "stock": 99,
       "badge": "",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/set-skincare-spa-1.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/set-skincare-spa-1.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Diadema + 2 Muñequeras\nUltra suave y absorbente",
       "variantes": null
     },
@@ -421,9 +434,11 @@
       "stock": 99,
       "badge": "",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/mini-esponjas-maquillaje-1.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/mini-esponjas-maquillaje-1.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Tamaño mini (ideal para ojeras, ojos y nariz)  \n​Precisión para áreas pequeñas y difíciles  \n​Ultra suave, compacta y sin látex  \n​Crece al humedecer para mayor suavidad",
       "variantes": null
     },
