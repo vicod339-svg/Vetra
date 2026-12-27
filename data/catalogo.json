@@ -559,6 +559,23 @@
       "fotoPrincipal": 0,
       "descripcion": "Panties sin Costuras",
       "variantes": null
+    },
+    {
+      "id": 1798360521696,
+      "nombre": "Pad Exfoliante Facial",
+      "precio": 450,
+      "moneda": "CUP",
+      "categoria": "belleza",
+      "stock": 99,
+      "badge": "PRECIO ESPECIAL",
+      "disponible": true,
+      "destacado": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/5143a3fb-b59e-49db-86e1-e114839e95ed.webp"
+      ],
+      "fotoPrincipal": 0,
+      "descripcion": "Pad Exfoliante Facial",
+      "variantes": null
     }
   ]
 }
