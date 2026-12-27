@@ -627,6 +627,48 @@
       "fotoPrincipal": 0,
       "descripcion": "Cepillo y Aplicador 2 en 1",
       "variantes": null
+    },
+    {
+      "id": 1798383074403,
+      "nombre": "Cepillo Facial 2 en 1",
+      "precio": 2.5,
+      "moneda": "USD",
+      "categoria": "belleza",
+      "stock": 1,
+      "badge": "",
+      "disponible": true,
+      "destacado": false,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img-20261226-wa0003.webp"
+      ],
+      "fotoPrincipal": 0,
+      "descripcion": "Cepillo Facial 2 en 1",
+      "variantes": null
+    },
+    {
+      "id": 1798383464780,
+      "nombre": "Juego de Pantaloneta 2",
+      "precio": 15,
+      "moneda": "USD",
+      "categoria": "ropa",
+      "stock": 1,
+      "badge": "",
+      "disponible": true,
+      "destacado": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img_20261227_105329.webp"
+      ],
+      "fotoPrincipal": 0,
+      "descripcion": "Juego de Pantaloneta",
+      "variantes": {
+        "combinaciones": [
+          {
+            "talla": "XL",
+            "color": "Vainilla",
+            "stock": 1
+          }
+        ]
+      }
     }
   ]
 }
