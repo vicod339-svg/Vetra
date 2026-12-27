@@ -176,12 +176,13 @@
       "stock": 99,
       "badge": "ESPECIAL",
       "disponible": true,
+      "destacado": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236967428.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236967428.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Diadema de SPA y Skincare",
-      "variantes": null,
-      "destacado": true
+      "variantes": null
     },
     {
       "id": 1797953436233,
@@ -192,9 +193,11 @@
       "stock": 99,
       "badge": "",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236924092.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236924092.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Enterizo",
       "variantes": {
         "tallas": [
@@ -214,9 +217,11 @@
       "stock": 99,
       "badge": "OFERTA LIMITADA",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798237671086.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798237671086.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Extractor de Puntos Negros",
       "variantes": null
     },
@@ -231,8 +236,8 @@
       "disponible": true,
       "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236904916.jpg",
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798293918342.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236904916.webp",
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798293918342.webp"
       ],
       "fotoPrincipal": 0,
       "descripcion": "Set Dos Piezas de Pantaloneta",
@@ -260,12 +265,13 @@
       "stock": 99,
       "badge": "PRECIO ESPECIAL",
       "disponible": true,
+      "destacado": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299588584.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299588584.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Kit de Pedicura",
-      "variantes": null,
-      "destacado": true
+      "variantes": null
     },
     {
       "id": 1797953933930,
@@ -276,9 +282,11 @@
       "stock": 99,
       "badge": "PRECIO ESPECIAL",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798296848235.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798296848235.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Kit de Skincare y SPA",
       "variantes": null
     },
