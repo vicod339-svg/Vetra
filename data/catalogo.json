@@ -125,7 +125,7 @@
       "precio": 15,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 90,
+      "stock": 2,
       "badge": "",
       "disponible": true,
       "destacado": true,
@@ -140,12 +140,12 @@
           {
             "talla": "M",
             "color": "Gris",
-            "stock": 45
+            "stock": 1
           },
           {
             "talla": "S",
             "color": "Blanco",
-            "stock": 45
+            "stock": 1
           }
         ]
       }
@@ -190,7 +190,7 @@
       "precio": 13,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 1,
       "badge": "",
       "disponible": true,
       "destacado": false,
@@ -231,7 +231,7 @@
       "precio": 17,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 90,
+      "stock": 2,
       "badge": "",
       "disponible": true,
       "destacado": false,
@@ -246,12 +246,12 @@
           {
             "talla": "M",
             "color": "Negro",
-            "stock": 45
+            "stock": 1
           },
           {
             "talla": "L",
             "color": "Mantequilla",
-            "stock": 45
+            "stock": 1
           }
         ]
       }
@@ -347,7 +347,7 @@
       "precio": 7,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 1,
       "badge": "",
       "disponible": true,
       "destacado": false,
@@ -373,7 +373,7 @@
       "precio": 7,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 1,
       "badge": "",
       "disponible": true,
       "destacado": false,
@@ -448,7 +448,7 @@
       "precio": 15,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 1,
       "badge": "",
       "disponible": true,
       "destacado": false,
@@ -469,7 +469,7 @@
       "precio": 18,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 1,
       "badge": "",
       "disponible": true,
       "destacado": false,
@@ -490,7 +490,7 @@
       "precio": 2000,
       "moneda": "CUP",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 4,
       "badge": "",
       "disponible": true,
       "destacado": false,
@@ -511,7 +511,7 @@
       "precio": 10,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 1,
       "badge": "",
       "disponible": true,
       "destacado": true,
@@ -549,7 +549,7 @@
       "precio": 3,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 99,
+      "stock": 6,
       "badge": "",
       "disponible": true,
       "destacado": false,
