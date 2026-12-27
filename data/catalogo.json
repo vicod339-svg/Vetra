@@ -36,12 +36,13 @@
       "stock": 99,
       "badge": "OFERTA LIMITADA",
       "disponible": true,
+      "destacado": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img_20261226_101038.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img_20261226_101038.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "🌟 ¿Por qué te encantará?\n🌸 Agua de Rosas: Hidrata y calma la piel.\n🌿 Extracto de Cúrcuma: Ilumina y unifica el tono.\n💧 Ácido Kójico: Ayuda a disminuir manchas y aclarar la piel.\n✨ Cepillo Aplicador de Silicona: Masajea y exfolia suavemente mientras limpias.",
-      "variantes": null,
-      "destacado": true
+      "variantes": null
     },
     {
       "id": 1797949226095,
@@ -52,9 +53,11 @@
       "stock": 99,
       "badge": "PRECIO ESPECIAL",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299825850.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299825850.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Se vende por unidad",
       "variantes": null
     },
@@ -67,12 +70,13 @@
       "stock": 31,
       "badge": "PRECIO ESPECIAL",
       "disponible": true,
+      "destacado": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299969436.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299969436.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Set de 15 piezas\nSe vende por unidad",
-      "variantes": null,
-      "destacado": true
+      "variantes": null
     },
     {
       "id": 1797949498303,
@@ -83,9 +87,11 @@
       "stock": 99,
       "badge": "",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299709489.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299709489.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Diseños variados\nLigeros y cómodos\nAcabado brillante",
       "variantes": null
     },
