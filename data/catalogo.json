@@ -451,9 +451,11 @@
       "stock": 99,
       "badge": "",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798234988645.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798234988645.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Conjunto deportivo",
       "variantes": {
         "tallas": [
@@ -470,9 +472,11 @@
       "stock": 99,
       "badge": "",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798234897282.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798234897282.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Conjunto térmico deportivo",
       "variantes": {
         "tallas": [
@@ -489,16 +493,17 @@
       "stock": 99,
       "badge": "",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798234715889.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798234715889.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Ajustador",
       "variantes": {
         "tallas": [
           "34 B"
         ]
-      },
-      "destacado": false
+      }
     },
     {
       "id": 1798236827628,
@@ -509,16 +514,17 @@
       "stock": 99,
       "badge": "",
       "disponible": true,
+      "destacado": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img_20261225_181805.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img_20261225_181805.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Vestido Tornaboda",
       "variantes": {
         "tallas": [
           "M"
         ]
-      },
-      "destacado": true
+      }
     },
     {
       "id": 1798239632733,
@@ -529,9 +535,11 @@
       "stock": 0,
       "badge": "",
       "disponible": false,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798297385044.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798297385044.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Kit de Cuidado Facial de Arroz",
       "variantes": null
     },
