@@ -13,15 +13,112 @@ let categorias = [
 ];
 
 let productos = [];
+window.categorias = categorias;
+window.productos = productos;
 
 function normalizarLista(data, fallback = []) {
   if (!data) return fallback;
   return Array.isArray(data) ? data.filter(Boolean) : Object.values(data).filter(Boolean);
 }
 
+/**
+ * Devuelve el arreglo limpio de fotos de un producto, ordenado de forma que
+ * la foto principal elegida quede en la posición 0 (para carrusel y galería).
+ * Soporta:
+ * - p.imgs / p.imagenes / p.imagen / p.foto / p.img
+ * - p.fotoPrincipal / p.imagenPrincipal / p.portada (índice numérico o URL)
+ * - p.principalIndex / p.indicePrincipal
+ */
+function normalizarImagenesProducto(p) {
+  if (!p || typeof p !== "object") return [];
+
+  const candidatos = [];
+  const pushSrc = (val) => {
+    if (!val) return;
+    if (Array.isArray(val)) {
+      val.forEach(pushSrc);
+      return;
+    }
+    if (typeof val === "object") {
+      const src = val.url || val.src || val.imagen || val.img || "";
+      if (src) candidatos.push(String(src).trim());
+      return;
+    }
+    const str = String(val).trim();
+    if (str) candidatos.push(str);
+  };
+
+  pushSrc(p.imgs);
+  pushSrc(p.imagenes);
+  pushSrc(p.imagen);
+  pushSrc(p.foto);
+  pushSrc(p.img);
+
+  // Deduplicar conservando orden
+  const unicas = [];
+  const vistas = new Set();
+  for (const src of candidatos) {
+    if (!vistas.has(src)) {
+      vistas.add(src);
+      unicas.push(src);
+    }
+  }
+
+  if (!unicas.length) return [];
+
+  const portadaRef =
+    p.fotoPrincipal ??
+    p.imagenPrincipal ??
+    p.portada ??
+    p.principalIndex ??
+    p.indicePrincipal ??
+    null;
+
+  let indicePrincipal = 0;
+
+  if (typeof portadaRef === "number" && Number.isInteger(portadaRef)) {
+    if (portadaRef >= 0 && portadaRef < unicas.length) {
+      indicePrincipal = portadaRef;
+    }
+  } else if (typeof portadaRef === "string" && portadaRef.trim() !== "") {
+    const limpio = portadaRef.trim();
+    const asNum = Number(limpio);
+    if (/^\d+$/.test(limpio) && asNum >= 0 && asNum < unicas.length) {
+      indicePrincipal = asNum;
+    } else {
+      const idxExacto = unicas.indexOf(limpio);
+      if (idxExacto !== -1) {
+        indicePrincipal = idxExacto;
+      } else {
+        unicas.unshift(limpio);
+        indicePrincipal = 0;
+      }
+    }
+  }
+
+  if (indicePrincipal > 0) {
+    const [elegida] = unicas.splice(indicePrincipal, 1);
+    unicas.unshift(elegida);
+  }
+
+  return unicas;
+}
+
+function normalizarProducto(p) {
+  if (!p || typeof p !== "object") return p;
+  const imgsNormalizadas = normalizarImagenesProducto(p);
+  return {
+    ...p,
+    imgs: imgsNormalizadas,
+    imagen: imgsNormalizadas[0] || p.imagen || ""
+  };
+}
+
 function aplicarCatalogo(data) {
   categorias = normalizarLista(data?.categorias, categorias);
-  productos = normalizarLista(data?.productos, []);
+  productos = normalizarLista(data?.productos, []).map(normalizarProducto);
+  window.categorias = categorias;
+  window.productos = productos;
   document.dispatchEvent(new Event("productosListos"));
 }
 
@@ -85,7 +182,7 @@ function abrirSelectorWhatsApp(mensaje = "Hola, quiero más información") {
   const modal = document.createElement("div");
   modal.id = "modal-wa-selector";
   modal.style.cssText =
-    "position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:1rem;";
+    "position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:10050;padding:1rem;";
 
   const linksHtml = WHATSAPP_NUMEROS.map(
     (w) =>
