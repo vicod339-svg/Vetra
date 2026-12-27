@@ -151,6 +151,15 @@ document.addEventListener("productosListos", async () => {
     return textoExtra.trim();
   }
 
+  function obtenerFotosDetalle(prod) {
+    if (typeof normalizarImagenesProducto === "function") {
+      const normalizadas = normalizarImagenesProducto(prod);
+      if (normalizadas.length) return normalizadas;
+    }
+    const base = Array.isArray(prod?.imgs) ? prod.imgs.filter(Boolean) : [];
+    return base.length ? base : ["00Portada.jpg"];
+  }
+
   if (!esValido) {
     cont.innerHTML = "<p style='padding:3rem;text-align:center;font-size:1.2rem;'>Producto no encontrado o ya no está disponible.</p>";
   } else {
@@ -226,7 +235,7 @@ document.addEventListener("productosListos", async () => {
       </div>
     `;
 
-    const imgs = Array.isArray(p.imgs) ? p.imgs : [];
+    const imgs = obtenerFotosDetalle(p);
     let htmlMiniaturas = "";
     if (imgs.length > 1) {
       htmlMiniaturas = `
@@ -238,11 +247,18 @@ document.addEventListener("productosListos", async () => {
       `;
     }
 
+    const htmlIndicador = imgs.length > 1
+      ? `<span id="indicador-foto" class="indicador-foto-esquina" aria-live="polite">1/${imgs.length}</span>`
+      : "";
+
     const msgInicial = escaparTexto(textoWhatsAppProducto(p));
 
     cont.innerHTML = `
       <div class="galeria-contenedor">
-        <img src="${escaparTexto(imgs[0] || "00Portada.jpg")}" id="img-principal" class="img-principal" alt="${escaparTexto(p.nombre)}">
+        <div id="marco-foto-principal" class="marco-foto-principal">
+          <img src="${escaparTexto(imgs[0])}" id="img-principal" class="img-principal" alt="${escaparTexto(p.nombre)}" draggable="false">
+          ${htmlIndicador}
+        </div>
         ${htmlMiniaturas}
       </div>
 
@@ -264,15 +280,83 @@ document.addEventListener("productosListos", async () => {
       </div>
     `;
 
+    const marcoFoto = document.getElementById("marco-foto-principal");
     const imgPrincipal = document.getElementById("img-principal");
-    const miniaturas = document.querySelectorAll(".miniatura");
-    miniaturas.forEach(mini => {
-      mini.addEventListener("click", (e) => {
-        imgPrincipal.src = e.currentTarget.src;
-        miniaturas.forEach(m => m.classList.remove("activa"));
-        e.currentTarget.classList.add("activa");
+    const indicadorFoto = document.getElementById("indicador-foto");
+    const miniaturas = Array.from(document.querySelectorAll(".miniatura"));
+    let indiceActual = 0;
+
+    function mostrarFoto(nuevoIndice) {
+      if (!imgs.length || !imgPrincipal) return;
+      const total = imgs.length;
+      indiceActual = ((nuevoIndice % total) + total) % total;
+      imgPrincipal.src = imgs[indiceActual];
+
+      if (indicadorFoto) {
+        indicadorFoto.textContent = `${indiceActual + 1}/${total}`;
+      }
+
+      miniaturas.forEach((m, i) => {
+        m.classList.toggle("activa", i === indiceActual);
+      });
+    }
+
+    miniaturas.forEach((mini, i) => {
+      mini.addEventListener("click", () => {
+        const idx = Number(mini.getAttribute("data-index"));
+        mostrarFoto(Number.isFinite(idx) ? idx : i);
       });
     });
+
+    // Swipe táctil y arrastre horizontal sin carrusel automático
+    if (marcoFoto && imgs.length > 1) {
+      let inicioX = 0;
+      let inicioY = 0;
+      let arrastrando = false;
+      let pointerIdActivo = null;
+      const UMBRAL_SWIPE = 42;
+
+      marcoFoto.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        inicioX = e.touches[0].clientX;
+        inicioY = e.touches[0].clientY;
+        arrastrando = true;
+      }, { passive: true });
+
+      marcoFoto.addEventListener("touchend", (e) => {
+        if (!arrastrando || !e.changedTouches || !e.changedTouches.length) return;
+        arrastrando = false;
+        const dx = e.changedTouches[0].clientX - inicioX;
+        const dy = e.changedTouches[0].clientY - inicioY;
+        if (Math.abs(dx) > UMBRAL_SWIPE && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          mostrarFoto(dx < 0 ? indiceActual + 1 : indiceActual - 1);
+        }
+      }, { passive: true });
+
+      marcoFoto.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") return;
+        inicioX = e.clientX;
+        inicioY = e.clientY;
+        arrastrando = true;
+        pointerIdActivo = e.pointerId;
+      });
+
+      marcoFoto.addEventListener("pointerup", (e) => {
+        if (!arrastrando || e.pointerId !== pointerIdActivo) return;
+        arrastrando = false;
+        pointerIdActivo = null;
+        const dx = e.clientX - inicioX;
+        const dy = e.clientY - inicioY;
+        if (Math.abs(dx) > UMBRAL_SWIPE && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          mostrarFoto(dx < 0 ? indiceActual + 1 : indiceActual - 1);
+        }
+      });
+
+      marcoFoto.addEventListener("pointercancel", () => {
+        arrastrando = false;
+        pointerIdActivo = null;
+      });
+    }
 
     const botonesCombo = document.querySelectorAll(".opcion-combo");
     const botonesOpcion = document.querySelectorAll(".opcion-btn:not(.opcion-combo)");
