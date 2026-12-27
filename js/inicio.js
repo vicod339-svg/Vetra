@@ -8,17 +8,83 @@ function normalizarBadgeGS(badge) {
     .replace(/^-|-$/g, "");
 }
 
+function obtenerImagenesProducto(p) {
+  if (typeof normalizarImagenesProducto === "function") {
+    const imgs = normalizarImagenesProducto(p);
+    if (imgs.length) return imgs;
+  }
+  const lista = [];
+  const pushSrc = (val) => {
+    if (!val) return;
+    if (Array.isArray(val)) {
+      val.forEach(pushSrc);
+      return;
+    }
+    const str = String(val).trim();
+    if (str && !lista.includes(str)) lista.push(str);
+  };
+  pushSrc(p?.imgs);
+  pushSrc(p?.imagenes);
+  pushSrc(p?.imagen);
+  pushSrc(p?.foto);
+  pushSrc(p?.img);
+  return lista;
+}
+
 function obtenerImagenProducto(p) {
-  if (Array.isArray(p?.imgs) && p.imgs.length && p.imgs[0]) return p.imgs[0];
-  if (Array.isArray(p?.imagenes) && p.imagenes.length && p.imagenes[0]) return p.imagenes[0];
-  return p?.imagen || p?.foto || p?.img || "";
+  const imgs = obtenerImagenesProducto(p);
+  return imgs[0] || "";
+}
+
+let intervalosDestacados = [];
+let mapaDestacados = new Map();
+
+function limpiarCarruselDestacados() {
+  intervalosDestacados.forEach((id) => clearInterval(id));
+  intervalosDestacados = [];
+}
+
+function iniciarCarruselDestacados(cont) {
+  limpiarCarruselDestacados();
+  if (!cont || document.hidden) return;
+
+  const tarjetas = cont.querySelectorAll(".card-producto[data-producto-id]");
+  tarjetas.forEach((card) => {
+    const prodId = String(card.getAttribute("data-producto-id") || "");
+    const imgs = mapaDestacados.get(prodId) || [];
+    const imgEl = card.querySelector("a > img");
+    if (!imgEl || imgs.length <= 1) return;
+
+    let idx = 0;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      if (!card.isConnected) {
+        clearInterval(timer);
+        return;
+      }
+      if (card.matches(":hover")) return;
+
+      idx = (idx + 1) % imgs.length;
+      imgEl.classList.add("carrusel-fade");
+      setTimeout(() => {
+        if (!card.isConnected) return;
+        imgEl.src = imgs[idx];
+        imgEl.classList.remove("carrusel-fade");
+      }, 140);
+    }, 3000);
+
+    intervalosDestacados.push(timer);
+  });
 }
 
 function renderCategorias() {
   const cont = document.getElementById("categorias");
-  if (!cont || !Array.isArray(categorias)) return;
+  const listaCats = Array.isArray(window.categorias)
+    ? window.categorias
+    : (typeof categorias !== "undefined" && Array.isArray(categorias) ? categorias : []);
+  if (!cont || !listaCats.length) return;
 
-  cont.innerHTML = categorias.map((cat) => {
+  cont.innerHTML = listaCats.map((cat) => {
     const slug = cat.slug || cat.id || "";
     return `
       <a href="productos.html?cat=${encodeURIComponent(slug)}" class="card-categoria">
@@ -31,10 +97,16 @@ function renderCategorias() {
 
 function renderDestacados() {
   const cont = document.getElementById("destacados");
-  if (!cont || !Array.isArray(productos)) return;
+  const listaProds = Array.isArray(window.productos)
+    ? window.productos
+    : (typeof productos !== "undefined" && Array.isArray(productos) ? productos : []);
+  if (!cont || !Array.isArray(listaProds)) return;
 
-  const marcados = productos.filter((p) => p && Boolean(p.destacado));
-  const disponibles = productos.filter(
+  limpiarCarruselDestacados();
+  mapaDestacados = new Map();
+
+  const marcados = listaProds.filter((p) => p && Boolean(p.destacado));
+  const disponibles = listaProds.filter(
     (p) => p && p.disponible !== false && Number(p.stock) > 0
   );
   const base = (marcados.length ? marcados : disponibles).slice(0, 6);
@@ -47,7 +119,10 @@ function renderDestacados() {
   cont.innerHTML = base.map((p) => {
     const badgeTexto = p.badge || p.etiqueta || "";
     const badgeSlug = normalizarBadgeGS(badgeTexto);
-    const imgSrc = obtenerImagenProducto(p);
+    const imgs = obtenerImagenesProducto(p);
+    const imgSrc = imgs[0] || "";
+    mapaDestacados.set(String(p.id), imgs);
+
     const msgWA = typeof textoWhatsAppProducto === "function"
       ? textoWhatsAppProducto(p)
       : `Hola, me interesa: ${p.nombre}`;
@@ -71,12 +146,23 @@ function renderDestacados() {
       </article>
     `;
   }).join("");
+
+  iniciarCarruselDestacados(cont);
 }
 
 function pintarInicio() {
   renderCategorias();
   renderDestacados();
 }
+
+document.addEventListener("visibilitychange", () => {
+  const cont = document.getElementById("destacados");
+  if (document.hidden) {
+    limpiarCarruselDestacados();
+  } else if (cont) {
+    iniciarCarruselDestacados(cont);
+  }
+});
 
 document.addEventListener("DOMContentLoaded", pintarInicio);
 document.addEventListener("productosListos", pintarInicio);
