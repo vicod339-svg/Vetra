@@ -500,6 +500,23 @@
       ],
       "descripcion": "Kit de Cuidado Facial de Arroz",
       "variantes": null
+    },
+    {
+      "id": 1798357941714,
+      "nombre": "Panties sin Costuras",
+      "precio": 3,
+      "moneda": "USD",
+      "categoria": "ropa",
+      "stock": 99,
+      "badge": "",
+      "disponible": true,
+      "destacado": false,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/df357a9f-6bfe-4a84-96cb-8463b070acf4.webp"
+      ],
+      "fotoPrincipal": 0,
+      "descripcion": "Panties sin Costuras",
+      "variantes": null
     }
   ]
 }
