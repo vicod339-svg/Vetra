@@ -28,30 +28,6 @@
   ],
   "productos": [
     {
-      "id": 1798240145703,
-      "nombre": "Juego de Pantaloneta 2",
-      "precio": 17,
-      "moneda": "USD",
-      "categoria": "ropa",
-      "stock": 45,
-      "badge": "",
-      "disponible": true,
-      "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798293918342.jpg"
-      ],
-      "descripcion": "Set Dos Piezas de Pantaloneta",
-      "variantes": {
-        "combinaciones": [
-          {
-            "talla": "L",
-            "color": "Mantequilla",
-            "stock": 45
-          }
-        ]
-      },
-      "destacado": true
-    },
-    {
       "id": 1797941523969,
       "nombre": "Limpiador Facial en Espuma",
       "precio": 5,
@@ -239,18 +215,26 @@
       "precio": 17,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 45,
+      "stock": 90,
       "badge": "",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236904916.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236904916.jpg",
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798293918342.jpg"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Set Dos Piezas de Pantaloneta",
       "variantes": {
         "combinaciones": [
           {
             "talla": "M",
             "color": "Negro",
+            "stock": 45
+          },
+          {
+            "talla": "L",
+            "color": "Mantequilla",
             "stock": 45
           }
         ]
