@@ -104,9 +104,11 @@
       "stock": 0,
       "badge": "OFERTA",
       "disponible": false,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236931422.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236931422.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Boxers de alta calidad y varios colores",
       "variantes": {
         "colores": [
@@ -128,9 +130,10 @@
       "disponible": true,
       "destacado": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236746010.jpg",
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236713111.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236746010.webp",
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236713111.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Conjunto de GYM",
       "variantes": {
         "combinaciones": [
@@ -156,9 +159,11 @@
       "stock": 99,
       "badge": "OFERTA ESPECIAL",
       "disponible": true,
+      "destacado": false,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798294427310.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798294427310.webp"
       ],
+      "fotoPrincipal": 0,
       "descripcion": "Desodorante de Cristal Natural",
       "variantes": null
     },
