@@ -165,11 +165,13 @@
       "precio": 15,
       "moneda": "USD",
       "categoria": "ropa",
-      "stock": 22,
+      "stock": 90,
       "badge": "",
       "disponible": true,
+      "destacado": true,
       "imgs": [
-        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236746010.jpg"
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236746010.jpg",
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236713111.jpg"
       ],
       "descripcion": "Conjunto de GYM",
       "variantes": {
@@ -177,7 +179,12 @@
           {
             "talla": "M",
             "color": "Gris",
-            "stock": 1
+            "stock": 45
+          },
+          {
+            "talla": "S",
+            "color": "Blanco",
+            "stock": 45
           }
         ]
       }
