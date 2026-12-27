@@ -127,7 +127,8 @@ header nav a:hover::after { width: 100%; }
 .card-producto { background: var(--color-superficie); border-radius: var(--radio-tarjeta); overflow: hidden; box-shadow: var(--sombra-suave); border: 1px solid rgba(0,0,0,0.03); display: flex; flex-direction: column; transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s ease; position: relative; will-change: transform; height: 100%; }
 .card-producto:hover { box-shadow: var(--sombra-fuerte); border-color: transparent; }
 .card-producto a { overflow: hidden; display: block; position: relative; background: #f8f8f8; }
-.card-producto img { width: 100%; height: auto; display: block; transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1); }
+.card-producto img { width: 100%; height: auto; display: block; transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.22s ease; }
+.card-producto img.carrusel-fade { opacity: 0.25; }
 .card-producto:hover img { transform: scale(1.06); }
 .card-producto h3 { padding: 1.5rem 1.2rem 0.4rem; font-size: 1.1rem; font-weight: 600; color: var(--color-primario); min-height: 4.2rem; display: flex; align-items: center; }
 .precio { padding: 0 1.2rem; font-weight: 700; color: var(--color-acento); font-size: 1.3rem; letter-spacing: -0.02em; white-space: nowrap; }
@@ -204,7 +205,33 @@ header nav a:hover::after { width: 100%; }
 .titulo-con-favorito h2 { font-size: 2.5rem; margin-bottom: 0; line-height: 1.1; letter-spacing: -0.03em; }
 .titulo-con-favorito .btn-favorito { filter: none; opacity: 1; transform: none; }
 .galeria-contenedor { display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 120px; }
+.marco-foto-principal {
+  position: relative;
+  border-radius: var(--radio-tarjeta);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.marco-foto-principal:active { cursor: grabbing; }
 .img-principal { width: 100%; border-radius: var(--radio-tarjeta); box-shadow: var(--sombra-media); aspect-ratio: 1/1; object-fit: cover; transition: var(--transicion); }
+.indicador-foto-esquina {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.76);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+  z-index: 5;
+}
 .galeria-miniaturas { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: .5rem; }
 .miniatura { width: 90px; height: 90px; object-fit: cover; border-radius: 12px; cursor: pointer; border: 2px solid transparent; opacity: .6; transition: var(--transicion); flex-shrink: 0; }
 .miniatura:hover { opacity: 1; transform: translateY(-3px); box-shadow: var(--sombra-suave); }
