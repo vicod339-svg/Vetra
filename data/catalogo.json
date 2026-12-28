@@ -81,8 +81,8 @@
     {
       "id": 1797949498303,
       "nombre": "Aretes Dorados Modernos",
-      "precio": 1.5,
-      "moneda": "USD",
+      "precio": 1300,
+      "moneda": "CUP",
       "categoria": "prendas",
       "stock": 99,
       "badge": "",
@@ -327,7 +327,7 @@
     {
       "id": 1797954256774,
       "nombre": "Parches de estrella para acné",
-      "precio": 350,
+      "precio": 300,
       "moneda": "CUP",
       "categoria": "belleza",
       "stock": 21,
@@ -546,7 +546,7 @@
     {
       "id": 1798357941714,
       "nombre": "Panties sin Costuras",
-      "precio": 3,
+      "precio": 2,
       "moneda": "USD",
       "categoria": "ropa",
       "stock": 6,
