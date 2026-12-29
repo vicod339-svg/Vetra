@@ -672,7 +672,7 @@
     },
     {
       "id": 1798560270229,
-      "nombre": "Vestido",
+      "nombre": "Vestido Elegante",
       "precio": 30,
       "moneda": "USD",
       "categoria": "ropa",
@@ -684,7 +684,7 @@
         "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798560072015.webp"
       ],
       "fotoPrincipal": 0,
-      "descripcion": "Vestido",
+      "descripcion": "Vestido Elegante",
       "variantes": {
         "combinaciones": [
           {
