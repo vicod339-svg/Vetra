@@ -669,6 +669,31 @@
           }
         ]
       }
+    },
+    {
+      "id": 1798560270229,
+      "nombre": "Vestido",
+      "precio": 30,
+      "moneda": "USD",
+      "categoria": "ropa",
+      "stock": 1,
+      "badge": "",
+      "disponible": true,
+      "destacado": true,
+      "imgs": [
+        "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798560072015.webp"
+      ],
+      "fotoPrincipal": 0,
+      "descripcion": "Vestido",
+      "variantes": {
+        "combinaciones": [
+          {
+            "talla": "SM",
+            "color": "Blanco",
+            "stock": 1
+          }
+        ]
+      }
     }
   ]
 }
