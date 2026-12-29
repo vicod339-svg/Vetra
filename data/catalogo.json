@@ -36,7 +36,7 @@
       "stock": 1,
       "badge": "OFERTA LIMITADA",
       "disponible": true,
-      "destacado": true,
+      "destacado": false,
       "imgs": [
         "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/img_20261226_101038.webp"
       ],
@@ -70,7 +70,7 @@
       "stock": 31,
       "badge": "PRECIO ESPECIAL",
       "disponible": true,
-      "destacado": true,
+      "destacado": false,
       "imgs": [
         "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798299969436.webp"
       ],
@@ -176,7 +176,7 @@
       "stock": 6,
       "badge": "ESPECIAL",
       "disponible": true,
-      "destacado": true,
+      "destacado": false,
       "imgs": [
         "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798236967428.webp"
       ],
@@ -333,7 +333,7 @@
       "stock": 21,
       "badge": "OFERTA EXCLUSIVA",
       "disponible": true,
-      "destacado": true,
+      "destacado": false,
       "imgs": [
         "https://raw.githubusercontent.com/vicod339-svg/Vetra/main/img/1798238242127.webp"
       ],
